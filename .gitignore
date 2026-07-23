@@ -6,3 +6,13 @@ node_modules/
 !.env.example
 *.local
 recordings/
+
+# Speaking Reps tool — never commit personal practice data
+speaking-reps/
+*.webm
+*.wav
+*.m4a
+*.txt
+*.meta.json
+__pycache__/
+.server.log

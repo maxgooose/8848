@@ -1,0 +1,1023 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Speaking Reps</title>
+<style>
+  :root {
+    --snow: #fbfcfe;
+    --sheet: #ffffff;
+    --ink: #14315c;          /* prussian blue */
+    --ink-deep: #0e2545;
+    --azure: #2e64c7;        /* route blue — zone/accents */
+    --dim: #6a7c9b;
+    --ghost: #93a3bd;
+    --hair: rgba(20, 49, 92, .18);
+    --hair-soft: rgba(20, 49, 92, .10);
+    --grid-minor: rgba(20, 49, 92, .045);
+    --grid-major: rgba(20, 49, 92, .085);
+    --band: rgba(46, 100, 199, .10);
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html, body { height: 100%; }
+  body {
+    background:
+      linear-gradient(var(--grid-major) 1px, transparent 1px) 0 0 / 100% 132px,
+      linear-gradient(90deg, var(--grid-major) 1px, transparent 1px) 0 0 / 132px 100%,
+      linear-gradient(var(--grid-minor) 1px, transparent 1px) 0 0 / 100% 22px,
+      linear-gradient(90deg, var(--grid-minor) 1px, transparent 1px) 0 0 / 22px 100%,
+      var(--snow);
+    color: var(--ink);
+    font-family: ui-sans-serif, -apple-system, "SF Pro Text", "Helvetica Neue", sans-serif;
+    overflow: hidden;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  /* drawing-sheet frame */
+  .sheet-frame {
+    position: fixed; inset: 10px; border: 1px solid var(--hair);
+    pointer-events: none; z-index: 50;
+  }
+  .tick { position: fixed; width: 13px; height: 13px; z-index: 51; pointer-events: none; }
+  .tick::before, .tick::after { content: ""; position: absolute; background: var(--ink); opacity: .55; }
+  .tick::before { width: 13px; height: 1px; top: 6px; }
+  .tick::after { width: 1px; height: 13px; left: 6px; }
+  .tick.tl { top: 4px; left: 4px; } .tick.tr { top: 4px; right: 4px; }
+  .tick.bl { bottom: 4px; left: 4px; } .tick.br { bottom: 4px; right: 4px; }
+
+  /* everest contours */
+  #range {
+    position: fixed; left: 0; right: 0; bottom: 46px; height: 300px;
+    z-index: 0; pointer-events: none; opacity: .55;
+  }
+
+  .booth { height: 100%; display: flex; flex-direction: column; position: relative; z-index: 1; }
+
+  /* ── bridge ── */
+  .bridge {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 24px 34px 16px; border-bottom: 1px solid var(--hair);
+    gap: 24px; flex-shrink: 0; background: rgba(251, 252, 254, .82);
+  }
+  .brand { display: flex; flex-direction: column; gap: 3px; white-space: nowrap; }
+  .brand .mark {
+    font-size: 12px; letter-spacing: .34em; color: var(--ink);
+    text-transform: uppercase; font-weight: 700;
+  }
+  .brand .date { font-size: 9px; letter-spacing: .22em; color: var(--dim); text-transform: uppercase; }
+  #meter { width: 240px; height: 26px; opacity: 0; transition: opacity .4s; }
+  #meter.on { opacity: 1; }
+  .session { display: flex; gap: 0; align-items: stretch; white-space: nowrap; }
+  .session .cell {
+    text-align: center; padding: 6px 18px; border-left: 1px solid var(--hair);
+  }
+  .session .cell:first-child { border-left: none; }
+  .session .num {
+    font-family: ui-monospace, "SF Mono", Menlo, monospace;
+    font-size: 16px; color: var(--ink-deep);
+  }
+  .session .lbl { font-size: 8px; letter-spacing: .26em; color: var(--dim); text-transform: uppercase; margin-top: 3px; }
+  .cellbtn { cursor: pointer; background: none; font-family: inherit; transition: background .2s; }
+  .cellbtn:hover { background: var(--band); }
+  .onair {
+    display: none; align-items: center; gap: 8px; align-self: center;
+    border: 1px solid var(--ink); padding: 5px 12px; margin-right: 14px;
+    font-size: 10px; letter-spacing: .3em; color: var(--ink);
+    text-transform: uppercase; font-weight: 700;
+  }
+  .onair.on { display: flex; }
+  .onair .dot { width: 7px; height: 7px; background: var(--azure); animation: blink 1.4s infinite; }
+  @keyframes blink { 0%, 100% { opacity: 1 } 50% { opacity: .15 } }
+
+  /* ── stage ── */
+  .stage {
+    flex: 1; display: flex; flex-direction: column; align-items: center;
+    justify-content: center; padding: 10px 48px 0; min-height: 0; position: relative;
+  }
+
+  .cats { display: flex; gap: 4px; margin-bottom: 34px; flex-wrap: wrap; justify-content: center; }
+  .cat {
+    background: none; border: 1px solid transparent; color: var(--ghost);
+    font-size: 10px; letter-spacing: .24em; text-transform: uppercase;
+    padding: 6px 13px; cursor: pointer; font-family: inherit;
+    transition: color .2s, border-color .2s, background .2s;
+  }
+  .cat:hover { color: var(--ink); }
+  .cat.sel { color: var(--ink); border-color: var(--hair); background: var(--sheet); }
+
+  .topic-wrap { max-width: 800px; text-align: center; }
+  .topic-kicker { font-size: 9px; letter-spacing: .38em; color: var(--dim); text-transform: uppercase; margin-bottom: 18px; }
+  .topic-kicker::before, .topic-kicker::after { content: "———"; letter-spacing: -1px; opacity: .35; margin: 0 12px; }
+  #topic {
+    font-family: ui-serif, "New York", Georgia, "Times New Roman", serif;
+    font-size: clamp(26px, 3.5vw, 39px); line-height: 1.3; font-weight: 500;
+    color: var(--ink-deep); text-wrap: balance;
+    outline: none; padding: 2px 8px;
+  }
+  #topic[contenteditable="true"] {
+    box-shadow: 0 0 0 1px var(--azure); background: var(--sheet);
+    cursor: text; min-width: 300px;
+  }
+  .topic-actions { margin-top: 16px; display: flex; gap: 26px; justify-content: center; }
+  .linkish {
+    background: none; border: none; color: var(--dim); font-size: 10px;
+    letter-spacing: .18em; text-transform: uppercase; cursor: pointer;
+    font-family: inherit; padding: 4px 2px; border-bottom: 1px solid transparent;
+    transition: color .2s, border-color .2s;
+  }
+  .linkish:hover { color: var(--azure); border-color: var(--azure); }
+
+  /* chronometer */
+  .clock-wrap { margin: 38px 0 4px; text-align: center; }
+  #clock {
+    font-family: ui-monospace, "SF Mono", Menlo, monospace;
+    font-size: clamp(70px, 10.5vw, 120px); font-weight: 200; line-height: 1;
+    font-variant-numeric: tabular-nums; color: var(--ink-deep);
+    letter-spacing: -.02em; transition: color .7s;
+  }
+  #clock.zone { color: var(--azure); }
+  #clock.over { color: var(--azure); animation: overpulse 1.4s infinite; }
+  @keyframes overpulse { 0%,100% { opacity: 1 } 50% { opacity: .45 } }
+
+  /* map scale bar */
+  .scale { width: 280px; margin: 18px auto 0; position: relative; height: 26px; }
+  .scale .base { position: absolute; top: 10px; left: 0; right: 0; height: 1px; background: var(--hair); }
+  .scale .band { position: absolute; top: 5px; left: 50%; width: 25%; height: 11px; background: var(--band); border-left: 1px solid var(--azure); border-right: 1px solid var(--azure); }
+  .scale .t { position: absolute; top: 6px; width: 1px; height: 9px; background: var(--hair); }
+  .scale .lab { position: absolute; top: 18px; font-family: ui-monospace, "SF Mono", Menlo, monospace; font-size: 8px; color: var(--dim); transform: translateX(-50%); }
+  #needle { position: absolute; top: 2px; width: 1px; height: 17px; background: var(--ink-deep); left: 0; transition: none; }
+
+  /* controls */
+  .deck { display: flex; flex-direction: column; align-items: center; gap: 20px; margin: 24px 0 8px; }
+  .modes { display: flex; border: 1px solid var(--hair); background: var(--sheet); }
+  .mode {
+    background: none; border: none; color: var(--dim); font-family: inherit;
+    font-size: 10px; letter-spacing: .28em; text-transform: uppercase;
+    padding: 8px 24px; cursor: pointer; transition: all .2s;
+  }
+  .mode.sel { background: var(--ink); color: #fff; }
+  .rec-row { display: flex; align-items: center; gap: 26px; }
+  #recBtn {
+    width: 82px; height: 82px; border-radius: 50%; cursor: pointer;
+    border: 1px solid var(--ink); background: var(--sheet);
+    display: grid; place-items: center; transition: transform .15s, box-shadow .3s;
+    position: relative;
+  }
+  #recBtn:hover { transform: scale(1.04); box-shadow: 0 0 0 4px var(--band); }
+  #recBtn .core {
+    width: 24px; height: 24px; border-radius: 50%; background: var(--azure);
+    transition: border-radius .25s;
+  }
+  #recBtn.live { border-color: var(--azure); }
+  #recBtn.live .core { border-radius: 4px; animation: corepulse 1.8s infinite; }
+  #recBtn.live::after {
+    content: ""; position: absolute; inset: -1px; border-radius: 50%;
+    border: 1px solid var(--azure); animation: sonar 2.2s infinite;
+  }
+  @keyframes sonar { from { transform: scale(1); opacity: .8 } to { transform: scale(1.45); opacity: 0 } }
+  @keyframes corepulse { 0%,100% { opacity: 1 } 50% { opacity: .55 } }
+  .rec-hint { font-size: 9px; letter-spacing: .28em; color: var(--dim); text-transform: uppercase; }
+  .ritual-row { display: flex; align-items: center; gap: 10px; }
+  #ritualMode {
+    background: var(--sheet); border: 1px solid var(--hair); color: var(--dim);
+    font-family: inherit; font-size: 9px; letter-spacing: .18em; text-transform: uppercase;
+    padding: 6px 8px; cursor: pointer; outline: none;
+  }
+  #ritualMode:hover { border-color: var(--azure); color: var(--ink); }
+
+  /* typing */
+  #typePad { display: none; width: min(760px, 86vw); margin-top: 30px; }
+  #typeBox {
+    width: 100%; min-height: 190px; resize: vertical;
+    background: var(--sheet); color: var(--ink-deep);
+    border: 1px solid var(--hair);
+    font-family: ui-serif, "New York", Georgia, serif; font-size: 19px; line-height: 1.6;
+    padding: 22px; outline: none; transition: border-color .3s;
+  }
+  #typeBox:focus { border-color: var(--azure); }
+  .type-foot { display: flex; justify-content: space-between; align-items: center; margin-top: 14px; }
+  .type-foot .count { font-size: 11px; color: var(--dim); letter-spacing: .1em; font-family: ui-monospace, "SF Mono", Menlo, monospace; }
+  .btn {
+    background: var(--ink); color: #fff; border: 1px solid var(--ink); cursor: pointer;
+    font-family: inherit; font-size: 10px; font-weight: 700; letter-spacing: .26em;
+    text-transform: uppercase; padding: 12px 30px;
+    transition: background .2s;
+  }
+  .btn:hover { background: var(--azure); border-color: var(--azure); }
+  .btn:disabled { opacity: .3; cursor: default; }
+
+  /* ── ritual overlay ── */
+  #ritual {
+    position: absolute; inset: 0; display: none; flex-direction: column;
+    align-items: center; justify-content: center; gap: 36px;
+    background: rgba(251, 252, 254, .97); z-index: 10;
+  }
+  #ritual.on { display: flex; }
+  .ring-wrap { position: relative; width: 190px; height: 190px; display: grid; place-items: center; }
+  .breath-ring {
+    position: absolute; inset: 0; border: 1px solid var(--azure); border-radius: 50%;
+    opacity: .8;
+  }
+  .breath-ring.animate { animation: breathe 5.6s ease-in-out; }
+  @keyframes breathe {
+    0% { transform: scale(.62); opacity: .3 }
+    38% { transform: scale(1); opacity: .95 }
+    100% { transform: scale(.6); opacity: .25 }
+  }
+  #countRing { position: absolute; inset: 0; transform: rotate(-90deg); display: none; }
+  #countRing circle {
+    fill: none; stroke: var(--azure); stroke-width: 1.5;
+    stroke-dasharray: 578; stroke-dashoffset: 0;
+  }
+  #countRing.animate circle { animation: unwind 5s linear forwards; }
+  @keyframes unwind { to { stroke-dashoffset: 578 } }
+  #ritualWord {
+    font-family: ui-serif, "New York", Georgia, serif; font-style: italic;
+    font-size: 30px; color: var(--ink-deep); text-align: center; z-index: 2;
+  }
+  #ritualSub { font-size: 10px; letter-spacing: .32em; color: var(--dim); text-transform: uppercase; text-align: center; }
+  #skipRitual { position: absolute; bottom: 40px; }
+
+  /* processing */
+  #processing {
+    position: absolute; inset: 0; display: none; flex-direction: column; gap: 18px;
+    align-items: center; justify-content: center; background: rgba(251,252,254,.97); z-index: 15;
+  }
+  #processing.on { display: flex; }
+  .dev {
+    font-family: ui-serif, "New York", Georgia, serif; font-style: italic;
+    font-size: 24px; color: var(--ink); animation: devpulse 2.2s infinite;
+  }
+  @keyframes devpulse { 0%,100% { opacity: .4 } 50% { opacity: 1 } }
+
+  /* ── review ── */
+  #review {
+    position: absolute; inset: 0; display: none; flex-direction: column;
+    background: rgba(251, 252, 254, .98); z-index: 20; padding: 40px 0 0; overflow: hidden;
+  }
+  #review.on { display: flex; }
+  .review-inner { width: min(830px, 90vw); margin: 0 auto; flex: 1; display: flex; flex-direction: column; min-height: 0; }
+  .slate { font-size: 9px; letter-spacing: .38em; color: var(--azure); text-transform: uppercase; margin-bottom: 8px; font-weight: 700; }
+  .review-topic {
+    font-family: ui-serif, "New York", Georgia, serif; font-size: 20px;
+    color: var(--dim); font-style: italic; margin-bottom: 26px;
+  }
+  .stats { display: flex; border-top: 1px solid var(--ink); border-bottom: 1px solid var(--hair); margin-bottom: 26px; background: var(--sheet); }
+  .stat { flex: 1; padding: 16px 6px 14px; text-align: center; opacity: 0; animation: rise .5s forwards; border-left: 1px solid var(--hair-soft); }
+  .stat:first-child { border-left: none; }
+  .stat:nth-child(1) { animation-delay: .05s } .stat:nth-child(2) { animation-delay: .15s }
+  .stat:nth-child(3) { animation-delay: .25s } .stat:nth-child(4) { animation-delay: .35s }
+  .stat:nth-child(5) { animation-delay: .45s }
+  @keyframes rise { from { opacity: 0; transform: translateY(10px) } to { opacity: 1; transform: none } }
+  .stat .v { font-family: ui-monospace, "SF Mono", Menlo, monospace; font-size: 25px; color: var(--ink-deep); }
+  .stat .v small { font-size: 12px; color: var(--dim); }
+  .stat .k { font-size: 8px; letter-spacing: .26em; color: var(--dim); text-transform: uppercase; margin-top: 6px; }
+  .tape {
+    flex: 1; overflow-y: auto; min-height: 0;
+    font-family: ui-serif, "New York", Georgia, serif;
+    font-size: 19px; line-height: 1.75; color: var(--ink-deep);
+    padding-bottom: 30px; padding-right: 12px;
+  }
+  .tape::-webkit-scrollbar { width: 3px; } .tape::-webkit-scrollbar-thumb { background: var(--hair); }
+  .review-foot {
+    padding: 16px 0 28px; display: flex; justify-content: center; gap: 30px; align-items: center;
+    border-top: 1px solid var(--hair);
+  }
+
+  /* ── ascent log ── */
+  .tray {
+    flex-shrink: 0; border-top: 1px solid var(--hair);
+    padding: 12px 34px 16px; display: flex; gap: 8px; align-items: center;
+    overflow-x: auto; min-height: 52px; background: rgba(251, 252, 254, .82);
+  }
+  .tray::-webkit-scrollbar { height: 0; }
+  .tray .tlabel { font-size: 8px; letter-spacing: .32em; color: var(--dim); text-transform: uppercase; margin-right: 10px; flex-shrink: 0; }
+  .chip {
+    flex-shrink: 0; border: 1px solid var(--hair); background: var(--sheet);
+    padding: 6px 12px; font-size: 10.5px; color: var(--dim);
+    font-family: ui-monospace, "SF Mono", Menlo, monospace; white-space: nowrap;
+  }
+  .chip b { color: var(--ink); font-weight: 600; }
+  .titleblock {
+    margin-left: auto; flex-shrink: 0; display: flex; gap: 14px;
+    font-family: ui-monospace, "SF Mono", Menlo, monospace;
+    font-size: 8px; letter-spacing: .18em; color: var(--ghost); text-transform: uppercase;
+    border-left: 1px solid var(--hair); padding-left: 16px;
+  }
+
+  /* ── the climb ── */
+  #microline {
+    font-family: ui-monospace, "SF Mono", Menlo, monospace; font-size: 10px;
+    letter-spacing: .08em; color: var(--dim); margin: -16px 0 22px;
+  }
+  #climb {
+    position: absolute; inset: 0; display: none; flex-direction: column;
+    background: rgba(251, 252, 254, .98); z-index: 25; padding: 40px 0 0; overflow: hidden;
+  }
+  #climb.on { display: flex; }
+  .climb-inner { width: min(830px, 90vw); margin: 0 auto; flex: 1; display: flex; flex-direction: column; min-height: 0; overflow-y: auto; }
+  .alt-row { display: flex; align-items: baseline; gap: 18px; margin-bottom: 10px; }
+  #altNum { font-family: ui-monospace, "SF Mono", Menlo, monospace; font-size: 44px; font-weight: 200; color: var(--ink-deep); }
+  #altSub { font-size: 9px; letter-spacing: .22em; color: var(--dim); text-transform: uppercase; }
+  .alt-bar { height: 6px; border: 1px solid var(--hair); background: var(--sheet); margin-bottom: 28px; position: relative; }
+  #altFill { position: absolute; inset: 0; width: 0%; background: var(--azure); opacity: .85; transition: width .8s ease; }
+  .charts { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; padding-bottom: 24px; }
+  .chart-card { border: 1px solid var(--hair); background: var(--sheet); padding: 14px 16px 10px; }
+  .chart-card .chk { font-size: 8px; letter-spacing: .26em; color: var(--dim); text-transform: uppercase; }
+  .chart-card .chv { font-family: ui-monospace, "SF Mono", Menlo, monospace; font-size: 20px; color: var(--ink-deep); margin: 4px 0 6px; }
+  .chart-card svg { width: 100%; height: 56px; display: block; }
+  .chempty { font-size: 10px; color: var(--ghost); letter-spacing: .12em; text-transform: uppercase; padding: 18px 0; }
+  .climb-foot { padding: 14px 0 26px; display: flex; justify-content: center; border-top: 1px solid var(--hair); }
+
+  #toast {
+    position: fixed; bottom: 80px; left: 50%; transform: translateX(-50%) translateY(20px);
+    background: var(--sheet); border: 1px solid var(--ink); color: var(--ink-deep);
+    padding: 12px 22px; font-size: 13px; opacity: 0;
+    transition: all .3s; z-index: 60; pointer-events: none;
+    box-shadow: 0 6px 24px rgba(20, 49, 92, .12);
+  }
+  #toast.on { opacity: 1; transform: translateX(-50%) translateY(0); }
+</style>
+</head>
+<body>
+
+<div class="sheet-frame"></div>
+<span class="tick tl"></span><span class="tick tr"></span><span class="tick bl"></span><span class="tick br"></span>
+
+<svg id="range" viewBox="0 0 1440 300" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+  <defs>
+    <path id="ridge" d="M0,224 L84,196 L150,210 L232,166 L300,188 L378,142 L442,172 L520,122 L588,152 L658,98 L722,132 L800,74 L858,112 L906,84 L980,34 L1046,92 L1102,72 L1178,122 L1256,102 L1338,152 L1440,132"
+      fill="none" stroke="#14315c" stroke-width="1"/>
+  </defs>
+  <use href="#ridge" opacity=".38"/>
+  <use href="#ridge" y="22" opacity=".26"/>
+  <use href="#ridge" y="44" opacity=".18"/>
+  <use href="#ridge" y="66" opacity=".12"/>
+  <use href="#ridge" y="88" opacity=".07"/>
+  <path d="M60,240 L232,178 L442,182 L658,110 L800,86 L906,94 L980,36"
+    fill="none" stroke="#2e64c7" stroke-width="1" stroke-dasharray="2 5" opacity=".55"/>
+  <g fill="none" stroke="#2e64c7" stroke-width="1" opacity=".6">
+    <path d="M228,174 l8,8 M236,174 l-8,8"/>
+    <path d="M654,106 l8,8 M662,106 l-8,8"/>
+    <path d="M796,82 l8,8 M804,82 l-8,8"/>
+  </g>
+  <path d="M980,24 l7,12 h-14 z" fill="#14315c" opacity=".75"/>
+  <text x="994" y="32" font-family="ui-monospace, Menlo, monospace" font-size="9" fill="#14315c" opacity=".65" letter-spacing="1">8848 M</text>
+</svg>
+
+<div class="booth">
+
+  <div class="bridge">
+    <div class="brand">
+      <span class="mark">Speaking Reps</span>
+      <span class="date" id="dateLabel"></span>
+    </div>
+    <canvas id="meter" width="480" height="52"></canvas>
+    <div style="display:flex; align-items:stretch;">
+      <div class="onair" id="onair"><span class="dot"></span>Rec</div>
+      <div class="session">
+        <div class="cell"><div class="num" id="todayCount">0</div><div class="lbl">Today</div></div>
+        <div class="cell"><div class="num" id="streak">0</div><div class="lbl">Day streak</div></div>
+        <div class="cell"><div class="num" id="summit">–</div><div class="lbl">To summit</div></div>
+        <button class="cell cellbtn" id="climbBtn" title="Expedition telemetry"><div class="num">▲</div><div class="lbl">The climb</div></button>
+      </div>
+    </div>
+  </div>
+
+  <div class="stage" id="stage">
+
+    <div class="cats" id="cats"></div>
+
+    <div class="topic-wrap">
+      <div class="topic-kicker">Today's question</div>
+      <div id="topic"></div>
+      <div class="topic-actions">
+        <button class="linkish" id="newTopic">New topic</button>
+        <button class="linkish" id="ownTopic">Write my own</button>
+      </div>
+    </div>
+
+    <div class="clock-wrap">
+      <div id="clock">0:00</div>
+      <div class="scale">
+        <div class="base"></div>
+        <div class="band"></div>
+        <div class="t" style="left:0"></div>
+        <div class="t" style="left:25%"></div>
+        <div class="t" style="left:50%"></div>
+        <div class="t" style="left:75%"></div>
+        <div class="t" style="left:100%"></div>
+        <div class="lab" style="left:50%">60</div>
+        <div class="lab" style="left:75%">90</div>
+        <div class="lab" style="left:100%">120s</div>
+        <div id="needle"></div>
+      </div>
+    </div>
+
+    <div class="deck">
+      <div class="modes">
+        <button class="mode sel" data-mode="speak">Speak</button>
+        <button class="mode" data-mode="type">Type</button>
+      </div>
+      <div class="rec-row" id="speakDeck">
+        <div class="ritual-row">
+          <select id="ritualMode" title="Pre-rep ritual">
+            <option value="full">Full ritual</option>
+            <option value="ahh">Ahh only</option>
+            <option value="off">No ritual</option>
+          </select>
+        </div>
+        <button id="recBtn" title="Record"><div class="core"></div></button>
+        <div class="rec-hint" id="recHint">Press to begin</div>
+      </div>
+      <div id="typePad">
+        <textarea id="typeBox" spellcheck="false" placeholder="First draft only. No deleting sentences. Timer starts when you do."></textarea>
+        <div class="type-foot">
+          <span class="count" id="wordCount">0 words</span>
+          <button class="btn" id="typeDone" disabled>Done</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ritual overlay -->
+    <div id="ritual">
+      <div class="ring-wrap">
+        <div class="breath-ring" id="breathRing"></div>
+        <svg id="countRing" width="190" height="190"><circle cx="95" cy="95" r="92"/></svg>
+        <div id="ritualWord">Sigh</div>
+      </div>
+      <div id="ritualSub">double inhale · one long exhale</div>
+      <button class="linkish" id="skipRitual">Skip to the ahh</button>
+    </div>
+
+    <div id="processing"><div class="dev">Reading the instruments&hellip;</div>
+      <div style="font-size:9px;letter-spacing:.32em;color:var(--dim);text-transform:uppercase">transcribing · measuring stability</div>
+    </div>
+
+    <!-- review -->
+    <div id="review">
+      <div class="review-inner">
+        <div class="slate" id="slate">Field report</div>
+        <div class="review-topic" id="reviewTopic"></div>
+        <div class="stats" id="statsRow"></div>
+        <div id="microline"></div>
+        <div class="tape" id="tape"></div>
+        <div class="review-foot">
+          <button class="btn" id="nextRep">Next rep</button>
+          <button class="linkish" id="closeReview">Back</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- the climb -->
+    <div id="climb">
+      <div class="climb-inner">
+        <div class="slate">The climb · expedition telemetry</div>
+        <div class="alt-row"><div id="altNum">0 M</div><div id="altSub"></div></div>
+        <div class="alt-bar"><div id="altFill"></div></div>
+        <div class="charts">
+          <div class="chart-card"><div class="chk">Ahh jitter — lower is calmer</div><div class="chv">—</div><div id="chJitter"></div></div>
+          <div class="chart-card"><div class="chk">Pace — words per minute</div><div class="chv">—</div><div id="chWpm"></div></div>
+          <div class="chart-card"><div class="chk">Fillers per rep — uh / um</div><div class="chv">—</div><div id="chFill"></div></div>
+          <div class="chart-card"><div class="chk">Reps per day — 50 m each</div><div class="chv">—</div><div id="chReps"></div></div>
+        </div>
+        <div class="climb-foot"><button class="linkish" id="closeClimb">Back to the booth</button></div>
+      </div>
+    </div>
+
+  </div>
+
+  <div class="tray" id="tray">
+    <span class="tlabel">Ascent log</span>
+    <div class="titleblock" id="titleblock"><span>Speaking Reps</span><span>Sheet 01</span><span>H. Harb</span></div>
+  </div>
+</div>
+<div id="toast"></div>
+
+<script>
+const TOPICS = {
+  pitch: [
+    "Explain Nested to someone's mom, in plain words.",
+    "Why should a freshman care about your app?",
+    "What's broken about how students meet each other?",
+    "Pitch yourself — not your product — in sixty seconds.",
+    "Why will Nested still exist in five years?",
+    "Explain what you do at work like I'm twelve.",
+    "Convince me to move to New York.",
+    "Why join a tiny startup instead of Google?",
+    "Ask for money without apologizing.",
+    "What do you know about students that nobody else does?",
+    "Sell me the tool you use every single day.",
+    "What makes a side project worth finishing?"
+  ],
+  explain: [
+    "Teach chess to a total beginner — first three ideas.",
+    "Why do gyms feel different at night?",
+    "Explain creatine to someone scared of supplements.",
+    "How does a phone actually get refurbished?",
+    "Explain why code breaks.",
+    "Explain the internet to your grandmother.",
+    "What does a tech lead actually do?",
+    "How do you learn something hard from zero?",
+    "Explain why sleep changes everything.",
+    "What happens in your head during a chess opening?",
+    "Explain 'vibe' without using the word vibe.",
+    "Why do some habits stick and others die?"
+  ],
+  opinion: [
+    "Is being busy a flex or a failure?",
+    "Should everyone lift weights? Defend it.",
+    "Is college worth it in 2026?",
+    "What's overrated in fitness culture?",
+    "Is ambition a talent or a choice?",
+    "What should cost more than it does?",
+    "Is remote work making people worse at talking?",
+    "An opinion you changed this year — walk me through it.",
+    "Does style actually matter? Argue it.",
+    "Is New York overrated? Pick a side.",
+    "Consistency or intensity — which deserves more respect?",
+    "Should your phone decide your morning?"
+  ],
+  story: [
+    "Tell the story of your best game of chess.",
+    "A time you were the least prepared person in the room.",
+    "The moment you decided to start your company.",
+    "A meal you'll never forget.",
+    "A time you almost quit — and what happened.",
+    "The best advice you ignored.",
+    "Describe your gym at 9:45 PM to someone who's never been.",
+    "A stranger who changed your day.",
+    "The last time you surprised yourself.",
+    "Tell the story behind your name.",
+    "Your first day at the job — tell it like a movie scene.",
+    "The hardest phone call you've ever made."
+  ],
+  uni: [
+    "What would you tell a freshman about their first month?",
+    "How do you actually make friends in college?",
+    "A class that changed how you think.",
+    "How should a student spend their first $500?",
+    "What do professors get wrong about students?",
+    "Campus at midnight — what's happening?",
+    "How do you balance a job and school without drowning?",
+    "What should orientation actually teach?",
+    "What makes an event worth leaving your room for?",
+    "Advice for the kid eating lunch alone.",
+    "What's the real point of college?",
+    "Introduce yourself without being boring."
+  ]
+};
+const CATS = ["all", ...Object.keys(TOPICS)];
+const SUMMIT = new Date(2026, 7, 31);   // Aug 31, 2026
+
+const $ = id => document.getElementById(id);
+const state = {
+  cat: localStorage.cat || "all",
+  mode: "speak",
+  topic: "",
+  phase: "idle",          // idle | ritual | live | processing | review | typing
+  speakStart: 0, raf: null,
+  recorder: null, chunks: [], stream: null,
+  typeStart: 0,
+};
+
+/* ── header ── */
+$("dateLabel").textContent = new Date().toLocaleDateString("en-US",
+  { weekday: "short", month: "short", day: "numeric" }).toUpperCase() + " · EXPEDITION LOG";
+(function summit() {
+  const days = Math.max(0, Math.ceil((SUMMIT - new Date()) / 86400000));
+  $("summit").textContent = days + "d";
+})();
+
+/* ── topics ── */
+function bagKey(c) { return "bag_" + c; }
+function drawTopic() {
+  const cat = state.cat === "all"
+    ? CATS.slice(1)[Math.floor(Math.random() * (CATS.length - 1))]
+    : state.cat;
+  let bag = JSON.parse(localStorage.getItem(bagKey(cat)) || "[]");
+  if (!bag.length) bag = TOPICS[cat].map((_, i) => i);
+  const pick = bag.splice(Math.floor(Math.random() * bag.length), 1)[0];
+  localStorage.setItem(bagKey(cat), JSON.stringify(bag));
+  state.topic = TOPICS[cat][pick];
+  const el = $("topic");
+  el.contentEditable = "false";
+  el.style.opacity = 0;
+  setTimeout(() => { el.textContent = state.topic; el.style.transition = "opacity .45s"; el.style.opacity = 1; }, 120);
+}
+function renderCats() {
+  $("cats").innerHTML = "";
+  CATS.forEach(c => {
+    const b = document.createElement("button");
+    b.className = "cat" + (state.cat === c ? " sel" : "");
+    b.textContent = c;
+    b.onclick = () => { state.cat = c; localStorage.cat = c; renderCats(); drawTopic(); };
+    $("cats").appendChild(b);
+  });
+}
+$("newTopic").onclick = drawTopic;
+$("ownTopic").onclick = () => {
+  const el = $("topic");
+  el.contentEditable = "true";
+  el.textContent = "";
+  el.focus();
+};
+$("topic").addEventListener("blur", () => {
+  const el = $("topic");
+  if (el.isContentEditable) {
+    state.topic = el.textContent.trim() || state.topic;
+    if (!el.textContent.trim()) el.textContent = state.topic;
+    el.contentEditable = "false";
+  }
+});
+$("topic").addEventListener("keydown", e => {
+  if (e.key === "Enter" && e.target.isContentEditable) { e.preventDefault(); e.target.blur(); }
+});
+
+/* ── modes ── */
+document.querySelectorAll(".mode").forEach(m => m.onclick = () => {
+  if (state.phase !== "idle" && state.phase !== "typing") return;
+  document.querySelectorAll(".mode").forEach(x => x.classList.remove("sel"));
+  m.classList.add("sel");
+  state.mode = m.dataset.mode;
+  $("speakDeck").style.display = state.mode === "speak" ? "flex" : "none";
+  $("typePad").style.display = state.mode === "type" ? "block" : "none";
+  resetClock();
+});
+
+/* ── chronometer ── */
+function fmt(s) {
+  const m = Math.floor(s / 60), r = Math.floor(s % 60);
+  return m + ":" + String(r).padStart(2, "0");
+}
+function setNeedle(s) {
+  $("needle").style.left = Math.min(100, (s / 120) * 100) + "%";
+}
+function tick() {
+  const s = (performance.now() - state.speakStart) / 1000;
+  const c = $("clock");
+  c.textContent = fmt(s);
+  c.classList.toggle("zone", s >= 60 && s < 95);
+  c.classList.toggle("over", s >= 95);
+  setNeedle(s);
+  state.raf = requestAnimationFrame(tick);
+}
+function resetClock() {
+  cancelAnimationFrame(state.raf);
+  $("clock").textContent = "0:00";
+  $("clock").className = "";
+  setNeedle(0);
+}
+
+/* ── waveform ── */
+let audioCtx, analyser, meterRaf;
+function startMeter(stream) {
+  audioCtx = new AudioContext();
+  const src = audioCtx.createMediaStreamSource(stream);
+  analyser = audioCtx.createAnalyser();
+  analyser.fftSize = 128;
+  src.connect(analyser);
+  const cv = $("meter"), ctx = cv.getContext("2d");
+  cv.classList.add("on");
+  const data = new Uint8Array(analyser.frequencyBinCount);
+  (function draw() {
+    meterRaf = requestAnimationFrame(draw);
+    analyser.getByteFrequencyData(data);
+    ctx.clearRect(0, 0, cv.width, cv.height);
+    const bw = cv.width / data.length;
+    for (let i = 0; i < data.length; i++) {
+      const h = Math.max(2, (data[i] / 255) * cv.height);
+      ctx.fillStyle = "rgba(20,49,92," + (0.2 + (data[i] / 255) * 0.8) + ")";
+      ctx.fillRect(i * bw, (cv.height - h) / 2, bw - 2, h);
+    }
+  })();
+}
+function stopMeter() {
+  cancelAnimationFrame(meterRaf);
+  $("meter").classList.remove("on");
+  if (audioCtx) audioCtx.close().catch(() => {});
+}
+
+/* ── ritual + recording ── */
+let ritualTimers = [];
+function clearRitualTimers() { ritualTimers.forEach(clearTimeout); ritualTimers = []; }
+
+$("recBtn").onclick = () => {
+  if (state.phase === "live") return stopRecording();
+  if (state.phase !== "idle") return;
+  startFlow();
+};
+
+async function startFlow() {
+  try {
+    state.stream = await navigator.mediaDevices.getUserMedia({
+      audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: true }
+    });
+  } catch {
+    return toast("Mic blocked — allow the microphone for localhost and try again.");
+  }
+  const rm = $("ritualMode").value;
+  if (rm === "full") runRitual();
+  else if (rm === "ahh") {
+    state.phase = "ritual";
+    $("ritual").classList.add("on");
+    startAhh();
+  } else beginTape();
+}
+
+function runRitual() {
+  state.phase = "ritual";
+  $("ritual").classList.add("on");
+  $("skipRitual").style.display = "";
+  const word = $("ritualWord"), sub = $("ritualSub"), ring = $("breathRing");
+  let sigh = 0;
+  function doSigh() {
+    if (sigh >= 2) return startAhh();
+    sigh++;
+    word.textContent = sigh === 1 ? "Sigh one" : "Sigh two";
+    sub.textContent = "double inhale · one long slow exhale";
+    ring.classList.remove("animate"); void ring.offsetWidth; ring.classList.add("animate");
+    ritualTimers.push(setTimeout(doSigh, 5700));
+  }
+  doSigh();
+}
+$("skipRitual").onclick = () => { clearRitualTimers(); startAhh(); };
+
+function startAhh() {
+  clearRitualTimers();
+  $("skipRitual").style.display = "none";
+  const word = $("ritualWord"), sub = $("ritualSub");
+  $("breathRing").style.display = "none";
+  const ring = $("countRing");
+  ring.style.display = "block";
+  ring.classList.remove("animate"); void ring.offsetWidth; ring.classList.add("animate");
+  word.textContent = "Ahhh";
+  sub.textContent = "one steady note · hold it";
+  beginRecorderOnly();               // the ahh must be on tape
+  ritualTimers.push(setTimeout(() => {
+    $("ritual").classList.remove("on");
+    resetRitualUI();
+    goLive();
+  }, 5500));
+}
+
+function resetRitualUI() {
+  $("breathRing").style.display = "";
+  $("countRing").style.display = "none";
+  $("ritualWord").textContent = "Sigh";
+}
+
+function beginRecorderOnly() {
+  const mime = MediaRecorder.isTypeSupported("audio/webm;codecs=opus")
+    ? "audio/webm;codecs=opus" : "";
+  state.chunks = [];
+  state.recorder = new MediaRecorder(state.stream, mime ? { mimeType: mime } : {});
+  state.recorder.ondataavailable = e => { if (e.data.size) state.chunks.push(e.data); };
+  state.recorder.start();
+  startMeter(state.stream);
+}
+
+function beginTape() {
+  beginRecorderOnly();
+  goLive();
+}
+
+function goLive() {
+  state.phase = "live";
+  $("onair").classList.add("on");
+  $("recBtn").classList.add("live");
+  $("recHint").textContent = "Press to stop";
+  state.speakStart = performance.now();
+  tick();
+}
+
+function stopRecording() {
+  const elapsed = (performance.now() - state.speakStart) / 1000;
+  cancelAnimationFrame(state.raf);
+  $("onair").classList.remove("on");
+  $("recBtn").classList.remove("live");
+  $("recHint").textContent = "Press to begin";
+  stopMeter();
+  state.phase = "processing";
+  $("processing").classList.add("on");
+  state.recorder.onstop = async () => {
+    state.stream.getTracks().forEach(t => t.stop());
+    const blob = new Blob(state.chunks, { type: state.chunks[0]?.type || "audio/webm" });
+    const qs = new URLSearchParams({
+      topic: state.topic, elapsed: elapsed.toFixed(1),
+      ritual: $("ritualMode").value !== "off" ? "1" : "0"
+    });
+    try {
+      const r = await fetch("/save-audio?" + qs, { method: "POST", body: blob });
+      const { id } = await r.json();
+      poll(id, elapsed);
+    } catch {
+      $("processing").classList.remove("on");
+      state.phase = "idle";
+      toast("Server's off — double-click “Speaking Reps” on the Desktop.");
+    }
+  };
+  state.recorder.stop();
+}
+
+async function poll(id, elapsed, tries = 0) {
+  if (tries > 150) {
+    $("processing").classList.remove("on"); state.phase = "idle";
+    return toast("Transcription is taking too long — the audio is saved; ask Claude to check it.");
+  }
+  await new Promise(r => setTimeout(r, 1400));
+  let st;
+  try { st = await (await fetch("/status?id=" + id)).json(); }
+  catch { return poll(id, elapsed, tries + 1); }
+  if (st.state === "processing" || st.state === "unknown") return poll(id, elapsed, tries + 1);
+  $("processing").classList.remove("on");
+  if (st.state === "error") {
+    state.phase = "idle";
+    return toast("Processing failed — audio saved, ask Claude to look at it. (" + (st.error || "") + ")");
+  }
+  showSpokenReview(st, elapsed);
+  refreshTray();
+}
+
+/* ── review ── */
+function stat(v, unit, k) {
+  return `<div class="stat"><div class="v">${v}${unit ? `<small> ${unit}</small>` : ""}</div><div class="k">${k}</div></div>`;
+}
+function stabilityLabel(j) {
+  if (j == null) return ["—", "", "ahh stability"];
+  if (j < 1.0) return [j.toFixed(2), "% steady", "ahh jitter"];
+  if (j < 2.0) return [j.toFixed(2), "% wavering", "ahh jitter"];
+  return [j.toFixed(2), "% shaky", "ahh jitter"];
+}
+function showSpokenReview(m, elapsed) {
+  state.phase = "review";
+  $("slate").textContent = "Field report · spoken rep · logged";
+  $("reviewTopic").textContent = "“" + m.topic + "”";
+  const j = m.stability ? m.stability.jitter_pct : null;
+  const [jv, ju, jk] = stabilityLabel(j);
+  $("statsRow").innerHTML =
+    stat(fmt(m.elapsed_s || elapsed), "", "speaking time") +
+    stat(m.wpm || "—", "wpm", "pace") +
+    stat(m.fillers ?? "—", "", "uh / um") +
+    stat(m.pauses ?? "—", "", "freezes >1.5s") +
+    stat(jv, ju, jk);
+  const frz = m.pauses == null
+    ? "freezes unmeasured — signal too low, get closer to the mic"
+    : `longest freeze ${(m.longest_pause_s ?? 0).toFixed(1)}s`;
+  $("microline").textContent =
+    `first word +${(m.latency_s ?? 0).toFixed(1)}s · ${frz}` +
+    ` · ${m.repeats ?? 0} repeats${m.pace_drift ? ` · pace drift ×${m.pace_drift}` : ""}` +
+    (m.snr_db != null ? ` · signal ${m.snr_db}dB` : "");
+  $("tape").textContent = m.transcript || "(no speech detected)";
+  $("review").classList.add("on");
+}
+function showTypedReview(m, text) {
+  state.phase = "review";
+  $("slate").textContent = "Field report · typed rep · logged";
+  $("reviewTopic").textContent = "“" + m.topic + "”";
+  $("statsRow").innerHTML =
+    stat(fmt(m.elapsed_s), "", "writing time") +
+    stat(m.wpm, "wpm", "typing pace") +
+    stat(m.word_count, "", "words");
+  $("microline").textContent = "";
+  $("tape").textContent = text;
+  $("review").classList.add("on");
+}
+$("nextRep").onclick = () => { closeReview(); drawTopic(); };
+$("closeReview").onclick = closeReview;
+function closeReview() {
+  $("review").classList.remove("on");
+  state.phase = "idle";
+  resetClock();
+  $("typeBox").value = ""; updateCount(); state.typeStart = 0;
+}
+
+/* ── typing ── */
+function updateCount() {
+  const words = ($("typeBox").value.match(/[A-Za-z']+/g) || []).length;
+  $("wordCount").textContent = words + " words";
+  $("typeDone").disabled = words < 10;
+  return words;
+}
+$("typeBox").addEventListener("input", () => {
+  if (!state.typeStart) {
+    state.typeStart = performance.now();
+    state.speakStart = state.typeStart;
+    state.phase = "typing";
+    tick();
+  }
+  updateCount();
+});
+$("typeDone").onclick = async () => {
+  const elapsed = (performance.now() - state.typeStart) / 1000;
+  cancelAnimationFrame(state.raf);
+  const text = $("typeBox").value.trim();
+  try {
+    const r = await fetch("/save-typed", {
+      method: "POST", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ topic: state.topic, text, elapsed })
+    });
+    const m = await r.json();
+    showTypedReview(m, text);
+    refreshTray();
+  } catch {
+    toast("Server's off — double-click “Speaking Reps” on the Desktop.");
+  }
+};
+
+/* ── ascent log ── */
+async function refreshTray() {
+  let d;
+  try { d = await (await fetch("/recent")).json(); } catch { return; }
+  $("todayCount").textContent = d.today_count;
+  $("streak").textContent = d.streak;
+  const tray = $("tray");
+  tray.querySelectorAll(".chip").forEach(c => c.remove());
+  const tb = $("titleblock");
+  d.reps.forEach(r => {
+    const c = document.createElement("div");
+    c.className = "chip";
+    const extra = r.mode === "spoken"
+      ? `${r.wpm || "–"}wpm${r.jitter_pct != null ? " · " + r.jitter_pct.toFixed(1) + "%j" : ""}`
+      : `${r.wpm || "–"}wpm typed`;
+    c.innerHTML = `<b>${r.time}</b> · ${r.mode} · ${Math.round(r.elapsed_s)}s · ${extra}`;
+    c.title = r.topic;
+    tray.insertBefore(c, tb);
+  });
+}
+
+/* ── the climb ── */
+$("climbBtn").onclick = openClimb;
+$("closeClimb").onclick = () => $("climb").classList.remove("on");
+async function openClimb() {
+  let d;
+  try { d = await (await fetch("/trends")).json(); }
+  catch { return toast("Server's off — double-click “Speaking Reps” on the Desktop."); }
+  $("altNum").textContent = d.climbed_m.toLocaleString() + " M";
+  $("altSub").textContent = d.total_reps + " reps · summit " + d.summit_m.toLocaleString() +
+    " m · " + Math.max(0, d.summit_m - d.climbed_m).toLocaleString() + " m to go";
+  $("altFill").style.width = Math.min(100, d.climbed_m / d.summit_m * 100) + "%";
+  chart("chJitter", d.days, "avg_jitter", { dec: 2, unit: "%" });
+  chart("chWpm", d.days, "avg_wpm", { dec: 0, unit: "" });
+  chart("chFill", d.days, "avg_fillers", { dec: 1, unit: "" });
+  bars("chReps", d.days);
+  $("climb").classList.add("on");
+}
+function chart(id, days, key, opt) {
+  const el = $(id);
+  const pts = days.map(x => ({ d: x.date, v: x[key] })).filter(p => p.v != null);
+  const cur = el.parentElement.querySelector(".chv");
+  cur.textContent = pts.length ? pts[pts.length - 1].v.toFixed(opt.dec) + opt.unit : "—";
+  if (pts.length < 2) { el.innerHTML = svgEmpty(); return; }
+  const W = 250, H = 56, P = 6;
+  const vs = pts.map(p => p.v);
+  const min = Math.min(...vs), max = Math.max(...vs), span = (max - min) || 1;
+  const X = i => P + i * (W - 2 * P) / (pts.length - 1);
+  const Y = v => H - P - (v - min) / span * (H - 2 * P);
+  const line = pts.map((p, i) => `${X(i).toFixed(1)},${Y(p.v).toFixed(1)}`).join(" ");
+  const cols = pts.map((p, i) =>
+    `<rect x="${(X(i) - (W / pts.length) / 2).toFixed(1)}" y="0" width="${(W / pts.length).toFixed(1)}" height="${H}" fill="transparent"><title>${p.d} · ${p.v.toFixed(opt.dec)}${opt.unit}</title></rect>`).join("");
+  const last = pts.length - 1;
+  el.innerHTML = `<svg viewBox="0 0 ${W} ${H}">
+    <line x1="${P}" y1="${H - P}" x2="${W - P}" y2="${H - P}" stroke="rgba(20,49,92,.15)" stroke-width="1"/>
+    <polyline points="${line}" fill="none" stroke="#2e64c7" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+    <circle cx="${X(last)}" cy="${Y(pts[last].v)}" r="3" fill="#14315c"/>
+    ${cols}</svg>`;
+}
+function bars(id, days) {
+  const el = $(id);
+  const cur = el.parentElement.querySelector(".chv");
+  const pts = days.map(x => ({ d: x.date, v: x.reps || 0 }));
+  cur.textContent = pts.length ? pts[pts.length - 1].v : "—";
+  if (!pts.length) { el.innerHTML = svgEmpty(); return; }
+  const W = 250, H = 56, P = 6;
+  const max = Math.max(...pts.map(p => p.v), 1);
+  const bw = Math.min(14, (W - 2 * P) / pts.length * 0.62);
+  const X = i => P + (i + .5) * (W - 2 * P) / pts.length;
+  const rects = pts.map((p, i) => {
+    const h = Math.max(2, p.v / max * (H - 2 * P));
+    return `<rect x="${(X(i) - bw / 2).toFixed(1)}" y="${(H - P - h).toFixed(1)}" width="${bw.toFixed(1)}" height="${h.toFixed(1)}" rx="1.5" fill="#2e64c7"><title>${p.d} · ${p.v} reps</title></rect>`;
+  }).join("");
+  el.innerHTML = `<svg viewBox="0 0 ${W} ${H}"><line x1="${P}" y1="${H - P}" x2="${W - P}" y2="${H - P}" stroke="rgba(20,49,92,.15)" stroke-width="1"/>${rects}</svg>`;
+}
+function svgEmpty() {
+  return `<div class="chempty">awaiting camps — two days of reps needed</div>`;
+}
+
+function toast(msg) {
+  const t = $("toast");
+  t.textContent = msg;
+  t.classList.add("on");
+  setTimeout(() => t.classList.remove("on"), 4200);
+}
+
+$("ritualMode").value = localStorage.ritualMode || "full";
+$("ritualMode").onchange = e => { localStorage.ritualMode = e.target.value; };
+
+renderCats();
+drawTopic();
+refreshTray();
+</script>
+</body>
+</html>
