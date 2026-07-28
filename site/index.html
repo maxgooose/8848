@@ -3,10 +3,10 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Speaking Reps — get sharper every time you open your mouth</title>
-<meta name="description" content="One call a day, one question, two minutes out loud. A coach that reads your delivery and your thinking — then at 8,848 m introduces you to the climber who thinks most like you.">
-<meta property="og:title" content="Speaking Reps — get sharper every time you open your mouth">
-<meta property="og:description" content="One call a day. A coach that reads how you think — not how many times you said &quot;um&quot; — and at the summit, the person whose answers came out closest to yours.">
+<title>Speaking Reps — Season 01</title>
+<meta name="description" content="Your phone rings once a day. One question, two minutes out loud. Thirty days to the summit, where you meet the climber who thinks like you. 200 places.">
+<meta property="og:title" content="Speaking Reps — Season 01">
+<meta property="og:description" content="One call a day. Two minutes out loud. Thirty days to 8,848 m — and the climber whose answers came out closest to yours. 200 places.">
 <meta property="og:type" content="website">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M2 26 L12 10 L18 18 L22 12 L30 26 Z' fill='none' stroke='%2314315c' stroke-width='2'/%3E%3C/svg%3E">
@@ -14,9 +14,9 @@
   :root {
     --snow: #fbfcfe;
     --sheet: #ffffff;
-    --ink: #14315c;          /* prussian blue */
+    --ink: #14315c;
     --ink-deep: #0e2545;
-    --azure: #2e64c7;        /* route blue — zone/accents */
+    --azure: #2e64c7;
     --dim: #6a7c9b;
     --ghost: #93a3bd;
     --hair: rgba(20, 49, 92, .18);
@@ -29,6 +29,7 @@
     --sans: ui-sans-serif, -apple-system, "SF Pro Text", "Segoe UI", "Helvetica Neue", sans-serif;
   }
   * { margin: 0; padding: 0; box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
   body {
     background:
       linear-gradient(var(--grid-major) 1px, transparent 1px) 0 0 / 100% 132px,
@@ -39,553 +40,290 @@
     color: var(--ink);
     font-family: var(--sans);
     -webkit-font-smoothing: antialiased;
-    overflow-x: hidden;
+    min-height: 100svh;
+    display: flex; flex-direction: column;
   }
   ::selection { background: var(--band); color: var(--ink-deep); }
 
-  /* ── drawing-sheet frame (fixed, like the booth) ── */
+  /* drawing-sheet frame, straight from the booth */
   .sheet-frame { position: fixed; inset: 10px; border: 1px solid var(--hair); pointer-events: none; z-index: 50; }
-  .tick { position: fixed; width: 13px; height: 13px; z-index: 51; pointer-events: none; }
-  .tick::before, .tick::after { content: ""; position: absolute; background: var(--ink); opacity: .55; }
-  .tick::before { width: 13px; height: 1px; top: 6px; }
-  .tick::after { width: 1px; height: 13px; left: 6px; }
-  .tick.tl { top: 4px; left: 4px; } .tick.tr { top: 4px; right: 4px; }
-  .tick.bl { bottom: 4px; left: 4px; } .tick.br { bottom: 4px; right: 4px; }
+  .tk { position: fixed; width: 13px; height: 13px; z-index: 51; pointer-events: none; }
+  .tk::before, .tk::after { content: ""; position: absolute; background: var(--ink); opacity: .55; }
+  .tk::before { width: 13px; height: 1px; top: 6px; }
+  .tk::after { width: 1px; height: 13px; left: 6px; }
+  .tk.tl { top: 4px; left: 4px; } .tk.tr { top: 4px; right: 4px; }
+  .tk.bl { bottom: 4px; left: 4px; } .tk.br { bottom: 4px; right: 4px; }
 
-  .wrap { max-width: 1080px; margin: 0 auto; padding: 0 34px; position: relative; z-index: 1; }
+  /* the range sits behind everything, like the booth's #range */
+  #range {
+    position: fixed; left: 0; right: 0; bottom: 0; height: min(52vh, 460px);
+    z-index: 0; pointer-events: none; opacity: .5;
+  }
+  #range svg { width: 100%; height: 100%; display: block; }
 
-  /* ── bridge (header) ── */
+  .col { position: relative; z-index: 1; width: 100%; max-width: 760px; margin: 0 auto; padding: 0 30px; }
+
+  /* ── bridge ── */
   .bridge {
-    display: flex; align-items: center; justify-content: space-between;
-    padding: 24px 0 16px; border-bottom: 1px solid var(--hair); gap: 24px;
+    display: flex; align-items: flex-start; justify-content: space-between;
+    padding: 26px 0 14px; border-bottom: 1px solid var(--hair); gap: 20px;
   }
-  .brand { display: flex; flex-direction: column; gap: 3px; white-space: nowrap; }
-  .brand .mark { font-size: 12px; letter-spacing: .34em; color: var(--ink); text-transform: uppercase; font-weight: 700; }
-  .brand .date { font-size: 9px; letter-spacing: .22em; color: var(--dim); text-transform: uppercase; }
-  .bridge .plate {
-    font-family: var(--mono); font-size: 9px; letter-spacing: .22em;
-    color: var(--dim); text-transform: uppercase; text-align: right;
-  }
+  .mark { font-size: 11.5px; letter-spacing: .34em; text-transform: uppercase; font-weight: 700; color: var(--ink); }
+  .sub-mark { font-size: 9px; letter-spacing: .22em; color: var(--dim); text-transform: uppercase; margin-top: 3px; }
+  .plate { font-family: var(--mono); font-size: 9px; letter-spacing: .2em; color: var(--dim); text-transform: uppercase; text-align: right; line-height: 1.7; }
+  .plate b { color: var(--ink); font-weight: 400; }
 
-  /* ── hero ── */
-  .hero { padding: clamp(52px, 8vw, 96px) 0 0; position: relative; }
-  .kicker {
-    font-size: 9px; letter-spacing: .38em; color: var(--dim);
-    text-transform: uppercase; margin-bottom: 22px;
-  }
-  .kicker::before { content: "———"; letter-spacing: -1px; opacity: .35; margin-right: 12px; }
+  /* ── the one screen ── */
+  main { flex: 1; display: flex; flex-direction: column; justify-content: center; padding: clamp(38px, 8vh, 88px) 0 clamp(30px, 6vh, 60px); }
+
   h1 {
     font-family: var(--serif); font-weight: 500;
-    font-size: clamp(34px, 5.6vw, 62px); line-height: 1.14;
-    letter-spacing: -.012em; color: var(--ink-deep); text-wrap: balance;
-    max-width: 17ch;
+    font-size: clamp(32px, 5.4vw, 54px); line-height: 1.12;
+    letter-spacing: -.014em; color: var(--ink-deep); text-wrap: balance;
+    max-width: 15ch;
   }
-  .sub {
-    margin-top: 20px; font-size: clamp(16px, 2.1vw, 20px);
-    color: var(--dim); max-width: 46ch; line-height: 1.5;
+  .say {
+    margin-top: 22px; max-width: 44ch;
+    font-size: clamp(15px, 1.9vw, 17px); line-height: 1.62; color: var(--ink);
   }
-  .lede {
-    margin-top: 24px; max-width: 54ch; font-size: clamp(14.5px, 1.8vw, 16.5px);
-    line-height: 1.62; color: var(--ink);
-  }
-  .lede b { color: var(--ink-deep); font-weight: 600; }
+  .say b { color: var(--ink-deep); font-weight: 600; }
 
-  /* ── signup ── */
-  .signup { margin-top: 34px; max-width: 520px; }
-  form.join { display: flex; border: 1px solid var(--ink); background: var(--sheet); }
-  form.join input {
+  /* ── enrol ── */
+  .enrol { margin-top: 30px; max-width: 470px; }
+  form { display: flex; border: 1px solid var(--ink); background: var(--sheet); }
+  form input {
     flex: 1 1 auto; min-width: 0; border: none; outline: none; background: none;
-    font-family: var(--sans); font-size: 15px; color: var(--ink-deep);
-    padding: 15px 16px;
+    font-family: var(--sans); font-size: 15px; color: var(--ink-deep); padding: 14px 15px;
   }
-  form.join input::placeholder { color: var(--ghost); }
-  form.join input:focus { background: rgba(46, 100, 199, .05); }
-  .btn {
-    background: var(--ink); color: #fff; border: none; border-left: 1px solid var(--ink);
-    cursor: pointer; font-family: var(--sans); font-size: 10px; font-weight: 700;
-    letter-spacing: .26em; text-transform: uppercase; padding: 14px 26px;
-    transition: background .2s; white-space: nowrap;
+  form input::placeholder { color: var(--ghost); }
+  form input:focus { background: rgba(46, 100, 199, .05); }
+  button {
+    background: var(--ink); color: #fff; border: none; cursor: pointer;
+    font-family: var(--sans); font-size: 9.5px; font-weight: 700; letter-spacing: .26em;
+    text-transform: uppercase; padding: 14px 24px; white-space: nowrap; transition: background .2s;
   }
-  .btn:hover:not(:disabled) { background: var(--azure); }
-  .btn:disabled { opacity: .35; cursor: default; }
-  .microcopy { margin-top: 11px; font-size: 11.5px; color: var(--dim); letter-spacing: .02em; }
-  .formmsg { margin-top: 12px; font-size: 13px; display: none; padding: 11px 14px; border: 1px solid var(--azure); background: var(--band); color: var(--ink-deep); }
-  .formmsg.on { display: block; }
-  .formmsg.bad { border-color: #a8324a; background: rgba(168, 50, 74, .07); color: #7d2338; }
+  button:hover:not(:disabled) { background: var(--azure); }
+  button:disabled { opacity: .35; cursor: default; }
 
-  .trust { display: flex; flex-wrap: wrap; gap: 8px 24px; margin-top: 24px; }
-  .trust li { list-style: none; font-family: var(--mono); font-size: 10px; letter-spacing: .12em; color: var(--dim); text-transform: uppercase; position: relative; padding-left: 15px; }
-  .trust li::before { content: ""; position: absolute; left: 0; top: .42em; width: 6px; height: 6px; border: 1px solid var(--azure); }
+  .fine { margin-top: 12px; font-family: var(--mono); font-size: 10px; letter-spacing: .1em; color: var(--dim); text-transform: uppercase; }
+  .fine s { text-decoration: none; color: var(--ink); }
 
-  /* Answers the two wrong assumptions (therapy / dating) and the "what's the
-     catch" that a free voice product always raises. */
-  .isnt {
-    margin-top: 26px; max-width: 52ch; font-size: 13px; line-height: 1.6;
-    color: var(--dim); border-left: 1px solid var(--hair); padding-left: 16px;
-  }
-  .isnt b { color: var(--ink); font-weight: 600; }
+  .msg { margin-top: 14px; font-size: 13.5px; line-height: 1.55; display: none; padding: 13px 15px; border: 1px solid var(--azure); background: var(--band); color: var(--ink-deep); }
+  .msg.on { display: block; }
+  .msg.bad { border-color: #a8324a; background: rgba(168,50,74,.06); color: #7d2338; }
+  .msg .no { display: block; font-family: var(--mono); font-size: 22px; letter-spacing: .04em; color: var(--ink-deep); margin-bottom: 6px; }
 
-  /* ── contour range ── */
-  .range { margin: clamp(44px, 7vw, 84px) 0 0; opacity: .62; }
-  .range svg { display: block; width: 100%; height: auto; }
+  /* ── the proof, one card, below the fold on purpose ── */
+  .proof { padding: 0 0 clamp(40px, 8vh, 78px); }
+  .rule { display: flex; align-items: center; gap: 16px; margin-bottom: 24px; font-family: var(--mono); font-size: 9px; letter-spacing: .3em; color: var(--dim); text-transform: uppercase; }
+  .rule::after { content: ""; flex: 1; height: 1px; background: var(--hair-soft); }
 
-  /* ── section scaffolding ── */
-  section { padding: clamp(64px, 9vw, 108px) 0 0; }
-  .seclabel {
-    font-size: 9px; letter-spacing: .38em; color: var(--dim);
-    text-transform: uppercase; margin-bottom: 26px;
-  }
-  .seclabel::before { content: "———"; letter-spacing: -1px; opacity: .35; margin-right: 12px; }
-  h2 {
-    font-family: var(--serif); font-weight: 500;
-    font-size: clamp(25px, 3.4vw, 40px); line-height: 1.2;
-    color: var(--ink-deep); max-width: 20ch; letter-spacing: -.01em;
-  }
-  .body { margin-top: 16px; max-width: 46ch; font-size: 15.5px; line-height: 1.62; color: var(--ink); }
-  .body + .body { margin-top: 13px; }
-  .body b { color: var(--ink-deep); font-weight: 600; }
-  .body em { font-family: var(--serif); font-style: italic; }
+  .card { border: 1px solid var(--hair); background: var(--sheet); }
+  .ch { display: flex; justify-content: space-between; align-items: center; padding: 13px 17px; border-bottom: 1px solid var(--hair); }
+  .ch .l { font-size: 9px; letter-spacing: .34em; color: var(--azure); text-transform: uppercase; font-weight: 700; }
+  .ch .r { font-family: var(--mono); font-size: 8.5px; letter-spacing: .2em; text-transform: uppercase; color: var(--dim); border: 1px solid var(--hair); padding: 3px 8px; }
+  .q { font-family: var(--serif); font-style: italic; font-size: 16.5px; color: var(--dim); padding: 18px 17px 14px; line-height: 1.4; }
+  .nums { display: flex; border-top: 1px solid var(--ink); border-bottom: 1px solid var(--hair); }
+  .n { flex: 1; padding: 13px 4px 11px; text-align: center; border-left: 1px solid var(--hair-soft); }
+  .n:first-child { border-left: none; }
+  .n .v { font-family: var(--mono); font-size: 19px; color: var(--ink-deep); }
+  .n .v small { font-size: 10px; color: var(--dim); }
+  .n .k { font-size: 7px; letter-spacing: .2em; color: var(--dim); text-transform: uppercase; margin-top: 5px; }
+  .blk { padding: 16px 17px; border-top: 1px solid var(--hair-soft); }
+  .blk:first-of-type { border-top: none; }
+  .bk { font-size: 8.5px; letter-spacing: .28em; text-transform: uppercase; color: var(--dim); margin-bottom: 8px; }
+  .bk.up { color: var(--azure); }
+  .bp { font-size: 13.5px; line-height: 1.58; color: var(--ink); }
+  .bp em { font-family: var(--serif); font-style: italic; color: var(--ink-deep); }
+  .cf { display: flex; justify-content: space-between; align-items: baseline; padding: 12px 17px; border-top: 1px solid var(--ink); font-family: var(--mono); }
+  .cf .g { font-size: 17px; color: var(--ink-deep); }
+  .cf .t { font-size: 8.5px; letter-spacing: .16em; color: var(--dim); text-transform: uppercase; }
+  .bar { height: 5px; border-top: 1px solid var(--hair); position: relative; background: var(--sheet); }
+  .bar i { position: absolute; inset: 0; width: 20.9%; background: var(--azure); opacity: .85; }
 
-  /* ── the readout (mirrors the booth's review screen) ── */
-  .split { display: grid; grid-template-columns: 1fr 1fr; gap: clamp(28px, 4.5vw, 58px); align-items: start; }
-  .pull {
-    margin-top: 28px; padding: 18px 20px; border-left: 2px solid var(--azure);
-    background: var(--band); font-family: var(--serif); font-style: italic;
-    font-size: clamp(16px, 2vw, 19px); line-height: 1.45; color: var(--ink-deep); max-width: 44ch;
-  }
-
-  .readout { border: 1px solid var(--hair); background: var(--sheet); }
-  .ro-head { display: flex; align-items: center; justify-content: space-between; padding: 14px 18px; border-bottom: 1px solid var(--hair); }
-  .slate { font-size: 9px; letter-spacing: .38em; color: var(--azure); text-transform: uppercase; font-weight: 700; }
-  .sample { font-family: var(--mono); font-size: 8.5px; letter-spacing: .2em; text-transform: uppercase; color: var(--dim); border: 1px solid var(--hair); padding: 3px 8px; }
-  .ro-topic { font-family: var(--serif); font-style: italic; font-size: 17px; color: var(--dim); padding: 20px 18px 16px; line-height: 1.4; }
-  .stats { display: flex; border-top: 1px solid var(--ink); border-bottom: 1px solid var(--hair); }
-  .stat { flex: 1; padding: 14px 4px 12px; text-align: center; border-left: 1px solid var(--hair-soft); }
-  .stat:first-child { border-left: none; }
-  .stat .v { font-family: var(--mono); font-size: 21px; color: var(--ink-deep); }
-  .stat .v small { font-size: 11px; color: var(--dim); }
-  .stat .k { font-size: 7.5px; letter-spacing: .22em; color: var(--dim); text-transform: uppercase; margin-top: 5px; }
-  .ro-block { padding: 18px; border-top: 1px solid var(--hair-soft); }
-  .ro-k { font-size: 8.5px; letter-spacing: .28em; text-transform: uppercase; color: var(--dim); margin-bottom: 9px; }
-  .ro-k.up { color: var(--azure); }
-  .ro-p { font-size: 14px; line-height: 1.6; color: var(--ink); }
-  .ro-p em { font-family: var(--serif); font-style: italic; color: var(--ink-deep); }
-  .ro-drill { background: rgba(46, 100, 199, .05); }
-  .ro-foot { display: flex; align-items: baseline; justify-content: space-between; padding: 14px 18px; border-top: 1px solid var(--ink); font-family: var(--mono); }
-  .ro-gain { font-size: 19px; color: var(--ink-deep); }
-  .ro-tot { font-size: 9px; letter-spacing: .16em; color: var(--dim); text-transform: uppercase; }
-  .alt-bar { height: 6px; border-top: 1px solid var(--hair); background: var(--sheet); position: relative; }
-  .alt-bar i { position: absolute; inset: 0; width: 20.9%; background: var(--azure); opacity: .85; }
-
-  /* ── steps ── */
-  .steps { display: grid; grid-template-columns: repeat(4, 1fr); border: 1px solid var(--hair); background: var(--sheet); }
-  .step { padding: 22px 20px 26px; border-left: 1px solid var(--hair-soft); }
-  .step:first-child { border-left: none; }
-  .step .n { font-family: var(--mono); font-size: 10px; letter-spacing: .18em; color: var(--azure); }
-  .step h3 { font-family: var(--serif); font-weight: 500; font-size: 19px; color: var(--ink-deep); margin: 12px 0 8px; }
-  .step p { font-size: 13.5px; line-height: 1.55; color: var(--dim); }
-  .step .m { display: block; margin-top: 12px; font-family: var(--mono); font-size: 10px; letter-spacing: .1em; color: var(--azure); }
-
-  /* ── built for ── */
-  .cards { display: grid; grid-template-columns: repeat(3, 1fr); border: 1px solid var(--hair); background: var(--sheet); }
-  .card { padding: 24px 22px 28px; border-left: 1px solid var(--hair-soft); }
-  .card:first-child { border-left: none; }
-  .card h3 { font-family: var(--serif); font-weight: 500; font-size: 19px; color: var(--ink-deep); margin-bottom: 10px; }
-  .card p { font-size: 13.5px; line-height: 1.6; color: var(--dim); }
-
-  /* ── closing ── */
-  .close { padding: clamp(64px, 9vw, 104px) 0 0; border-top: 1px solid var(--hair); margin-top: clamp(64px, 9vw, 104px); }
-
-  /* ── titleblock footer ── */
   footer {
-    margin-top: clamp(56px, 8vw, 90px); border-top: 1px solid var(--ink);
-    padding: 16px 0 40px; display: flex; justify-content: space-between;
-    flex-wrap: wrap; gap: 12px;
-    font-family: var(--mono); font-size: 8.5px; letter-spacing: .18em;
+    border-top: 1px solid var(--ink); padding: 14px 0 30px;
+    display: flex; justify-content: space-between; flex-wrap: wrap; gap: 10px;
+    font-family: var(--mono); font-size: 8px; letter-spacing: .18em;
     color: var(--ghost); text-transform: uppercase;
   }
-  footer b { color: var(--dim); font-weight: 400; }
 
-  @media (max-width: 900px) {
-    .split { grid-template-columns: 1fr; }
-    .steps { grid-template-columns: repeat(2, 1fr); }
-    .step:nth-child(3) { border-left: none; }
-    .step:nth-child(n+3) { border-top: 1px solid var(--hair-soft); }
-    .cards { grid-template-columns: 1fr; }
-    .card { border-left: none; border-top: 1px solid var(--hair-soft); }
-    .card:first-child { border-top: none; }
-  }
   @media (max-width: 560px) {
-    .wrap { padding: 0 20px; }
+    .col { padding: 0 20px; }
     .sheet-frame { inset: 6px; }
-    /* Reddit and TikTok land on phones — promise + field inside the first screen */
-    .hero { padding-top: 34px; }
-    .kicker { margin-bottom: 16px; }
-    .sub { margin-top: 14px; }
-    .lede { margin-top: 18px; }
-    .signup { margin-top: 24px; }
-    form.join { flex-wrap: wrap; }
-    form.join input { flex: 1 1 100%; }
-    .btn { flex: 1 1 100%; border-left: none; border-top: 1px solid var(--ink); padding: 15px 20px; }
-    .steps { grid-template-columns: 1fr; }
-    .step { border-left: none; border-top: 1px solid var(--hair-soft); }
-    .step:first-child { border-top: none; }
-    .stat .v { font-size: 17px; }
-    .stat .k { font-size: 7px; letter-spacing: .14em; }
+    #range { height: 38vh; opacity: .38; }
+    main { padding-top: 30px; }
+    h1 { font-size: 31px; }
+    .say { margin-top: 16px; }
+    .enrol { margin-top: 24px; }
+    form { flex-wrap: wrap; }
+    form input { flex: 1 1 100%; }
+    button { flex: 1 1 100%; border-top: 1px solid var(--ink); padding: 14px 20px; }
+    .n .v { font-size: 16px; }
+    .n .k { font-size: 6.5px; letter-spacing: .12em; }
   }
 </style>
 </head>
 <body>
 
 <div class="sheet-frame"></div>
-<span class="tick tl"></span><span class="tick tr"></span><span class="tick bl"></span><span class="tick br"></span>
+<span class="tk tl"></span><span class="tk tr"></span><span class="tk bl"></span><span class="tk br"></span>
 
-<div class="wrap">
+<svg id="range" viewBox="0 0 1440 300" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+  <defs>
+    <path id="ridge" d="M0,224 L84,196 L150,210 L232,166 L300,188 L378,142 L442,172 L520,122 L588,152 L658,98 L722,132 L800,74 L858,112 L906,84 L980,34 L1046,92 L1102,72 L1178,122 L1256,102 L1338,152 L1440,132"
+      fill="none" stroke="#14315c" stroke-width="1"/>
+  </defs>
+  <use href="#ridge" opacity=".38"/>
+  <use href="#ridge" y="22" opacity=".26"/>
+  <use href="#ridge" y="44" opacity=".18"/>
+  <use href="#ridge" y="66" opacity=".12"/>
+  <use href="#ridge" y="88" opacity=".07"/>
+  <path d="M60,240 L232,178 L442,182 L658,110 L800,86 L906,94 L980,36"
+    fill="none" stroke="#2e64c7" stroke-width="1" stroke-dasharray="2 5" opacity=".55"/>
+  <g fill="none" stroke="#2e64c7" stroke-width="1" opacity=".6">
+    <path d="M228,174 l8,8 M236,174 l-8,8"/>
+    <path d="M654,106 l8,8 M662,106 l-8,8"/>
+    <path d="M796,82 l8,8 M804,82 l-8,8"/>
+  </g>
+  <path d="M980,24 l7,12 h-14 z" fill="#14315c" opacity=".75"/>
+  <text x="994" y="32" font-family="ui-monospace, Menlo, monospace" font-size="9" fill="#14315c" opacity=".65" letter-spacing="1">8848 M</text>
+</svg>
 
+<div class="col">
   <div class="bridge">
-    <div class="brand">
-      <span class="mark">Speaking Reps</span>
-      <span class="date">Everest · 8,848 m</span>
+    <div>
+      <div class="mark">Speaking Reps</div>
+      <div class="sub-mark">Everest · 8,848 m</div>
     </div>
-    <div class="plate">Waitlist<br>Season 01</div>
+    <div class="plate">
+      Season 01<br>
+      <b id="places">200 places</b>
+    </div>
   </div>
+</div>
 
-  <!-- ───────────── hero ───────────── -->
-  <div class="hero">
-    <div class="kicker">A daily speaking coach</div>
+<main>
+  <div class="col">
     <h1>Get sharper every time you open your mouth.</h1>
-    <p class="sub">You pick a time. Your phone rings. You talk for two minutes — and you get back a read on how you actually think.</p>
-    <p class="lede">
-      One question a day, answered out loud. Speaking Reps reads both layers —
-      <b>your delivery</b> (pace, pauses, the words you reach for when you&rsquo;re
-      stalling) and <b>your thinking</b> (which ideas make you fluent, which ones
-      flatten you) — then gives you the one thing to drill next.
-    </p>
-    <p class="lede">
-      Thirty days of that puts you at 8,848 m. Waiting at the summit is
-      <b>the climber whose answers came out closest to yours</b> — matched on how you
-      think, drawn from everything you said on the way up.
+    <p class="say">
+      Your phone rings once a day. One question, <b>two minutes out loud</b>. You get
+      back a read on how you actually think — not how many times you said <em>um</em>.
+      Thirty days of that is 8,848 m, and at the summit you meet the climber whose
+      answers came out closest to yours.
     </p>
 
-    <div class="signup">
-      <form class="join" id="joinForm" novalidate>
-        <input type="email" id="email" placeholder="you@email.com" aria-label="Email address" autocomplete="email" inputmode="email" required>
-        <button class="btn" type="submit" id="joinBtn">Get my first call</button>
+    <div class="enrol">
+      <form id="f" novalidate>
+        <input type="email" id="e" placeholder="you@email.com" aria-label="Email address" autocomplete="email" inputmode="email" required>
+        <button type="submit" id="b">Get my first call</button>
       </form>
-      <p class="microcopy">One email when the first climb opens. Nothing else, ever.</p>
-      <div class="formmsg" id="formMsg" role="status"></div>
-    </div>
-
-    <ul class="trust">
-      <li>Free — no card, no trial, no upsell</li>
-      <li>Voice only — no camera</li>
-      <li>Delete your recordings anytime</li>
-    </ul>
-
-    <p class="isnt">
-      <b>What this isn&rsquo;t:</b> it isn&rsquo;t therapy, and it isn&rsquo;t a dating
-      app. There&rsquo;s nothing to buy — we aren&rsquo;t trying to make money from this,
-      and your voice isn&rsquo;t for sale either. It gets used to coach you and to find
-      the one person who thinks like you. That&rsquo;s all it&rsquo;s for.
-    </p>
-  </div>
-
-  <!-- contour range -->
-  <div class="range" aria-hidden="true">
-    <svg viewBox="0 0 1440 240" preserveAspectRatio="xMidYMax meet">
-      <defs>
-        <path id="ridge" d="M0,224 L84,196 L150,210 L232,166 L300,188 L378,142 L442,172 L520,122 L588,152 L658,98 L722,132 L800,74 L858,112 L906,84 L980,34 L1046,92 L1102,72 L1178,122 L1256,102 L1338,152 L1440,132"
-          fill="none" stroke="#14315c" stroke-width="1"/>
-      </defs>
-      <use href="#ridge" opacity=".38"/>
-      <use href="#ridge" y="22" opacity=".26"/>
-      <use href="#ridge" y="44" opacity=".18"/>
-      <use href="#ridge" y="66" opacity=".12"/>
-      <use href="#ridge" y="88" opacity=".07"/>
-      <path d="M60,240 L232,178 L442,182 L658,110 L800,86 L906,94 L980,36"
-        fill="none" stroke="#2e64c7" stroke-width="1" stroke-dasharray="2 5" opacity=".55"/>
-      <g fill="none" stroke="#2e64c7" stroke-width="1" opacity=".6">
-        <path d="M228,174 l8,8 M236,174 l-8,8"/>
-        <path d="M654,106 l8,8 M662,106 l-8,8"/>
-        <path d="M796,82 l8,8 M804,82 l-8,8"/>
-      </g>
-      <path d="M980,24 l7,12 h-14 z" fill="#14315c" opacity=".75"/>
-      <text x="994" y="32" font-family="ui-monospace, Menlo, monospace" font-size="9" fill="#14315c" opacity=".65" letter-spacing="1">8848 M</text>
-    </svg>
-  </div>
-
-  <!-- ───────────── the readout ───────────── -->
-  <section>
-    <div class="seclabel">What you get back, every day</div>
-    <div class="split">
-      <div>
-        <h2>Most speaking apps count your &ldquo;ums&rdquo;. That&rsquo;s a toy.</h2>
-        <p class="body">
-          Anyone can tell you that you said <em>um</em> twelve times. It changes
-          nothing, because it was never the problem — it&rsquo;s a symptom of one.
-        </p>
-        <p class="body">
-          What moves you is knowing <b>which subjects make you fluent and which ones
-          shut you down</b>, and getting a drill aimed at the gap.
-        </p>
-        <div class="pull">
-          &ldquo;Your pace doubles and your fillers vanish when you talk about things
-          you&rsquo;ve built. Your pitch flattens on abstractions. That&rsquo;s where
-          the work is.&rdquo;
-        </div>
-      </div>
-
-      <figure class="readout">
-        <div class="ro-head">
-          <span class="slate">Rep 07</span>
-          <span class="sample">Sample</span>
-        </div>
-        <div class="ro-topic">&ldquo;Describe something you built, and the part that broke.&rdquo;</div>
-
-        <div class="stats">
-          <div class="stat"><div class="v">2:14</div><div class="k">Spoken</div></div>
-          <div class="stat"><div class="v">168<small>/m</small></div><div class="k">Pace</div></div>
-          <div class="stat"><div class="v">1.4<small>s</small></div><div class="k">Longest pause</div></div>
-          <div class="stat"><div class="v">4</div><div class="k">Fillers</div></div>
-        </div>
-
-        <div class="ro-block">
-          <div class="ro-k up">Where your mind sprints</div>
-          <p class="ro-p">
-            You accelerate the moment you describe a system you made. Concrete nouns,
-            no hedging, pauses under half a second. This is your strongest register —
-            and you&rsquo;ve never used it in an interview.
-          </p>
-        </div>
-
-        <div class="ro-block">
-          <div class="ro-k">Where it stalls</div>
-          <p class="ro-p">
-            Abstractions flatten you. On <em>&ldquo;what does success mean&rdquo;</em>
-            your pace halved, your pitch went monotone, and you restarted the same
-            sentence three times before abandoning it.
-          </p>
-        </div>
-
-        <div class="ro-block ro-drill">
-          <div class="ro-k">Today&rsquo;s drill · 60 seconds</div>
-          <p class="ro-p">
-            Take one abstract word — <em>success</em> — and answer only with things a
-            camera could film. No adjectives.
-          </p>
-        </div>
-
-        <div class="ro-foot">
-          <span class="ro-gain">+312 m</span>
-          <span class="ro-tot">1,847 of 8,848 m</span>
-        </div>
-        <div class="alt-bar"><i></i></div>
-      </figure>
-    </div>
-  </section>
-
-  <!-- ───────────── how it works ───────────── -->
-  <section>
-    <div class="seclabel">How the climb works</div>
-    <div class="steps">
-      <div class="step">
-        <span class="n">01</span>
-        <h3>Pick up</h3>
-        <p>Your phone rings once a day with one question. You answer it out loud — voice only, no camera, about two minutes.</p>
-      </div>
-      <div class="step">
-        <span class="n">02</span>
-        <h3>Get read</h3>
-        <p>The coach reads your delivery and your thinking, and hands back a readout specific enough to screenshot.</p>
-      </div>
-      <div class="step">
-        <span class="n">03</span>
-        <h3>Climb</h3>
-        <p>Every rep earns altitude. Showing up is what moves you — getting better moves you faster.</p>
-        <span class="m">≈ 300 m / day</span>
-      </div>
-      <div class="step">
-        <span class="n">04</span>
-        <h3>Meet your mind twin</h3>
-        <p>At 8,848 m you&rsquo;re introduced to the climber whose answers came out closest to yours.</p>
-        <span class="m">≈ one month</span>
-      </div>
-    </div>
-  </section>
-
-  <!-- ───────────── the summit / mind twin ───────────── -->
-  <section>
-    <div class="seclabel">What&rsquo;s at the top</div>
-    <div class="split">
-      <div>
-        <h2>Thirty days of talking is also thirty days of showing who you are.</h2>
-        <p class="body">
-          Nobody can hold a position for a month. By the third week the performance is
-          gone and what&rsquo;s left is how you actually reason — what you keep
-          circling back to, what you refuse to simplify, the things you got
-          uncharacteristically quiet about.
-        </p>
-        <p class="body">
-          That&rsquo;s the part we match on. Not a questionnaire, not photos, not what
-          you said you like — <b>thirty days of unguarded answers</b>, compared against
-          everyone else who climbed the same month.
-        </p>
-        <p class="body">
-          At the summit you meet one person: the closest one. You decide whether
-          anything happens after that.
-        </p>
-        <div class="pull">
-          &ldquo;You both went quiet on the same question. You both answered
-          &lsquo;what would you defend&rsquo; with a person, not an idea.&rdquo;
-        </div>
-      </div>
-
-      <figure class="readout">
-        <div class="ro-head">
-          <span class="slate">Summit · Day 30</span>
-          <span class="sample">Sample</span>
-        </div>
-        <div class="ro-topic">&ldquo;You climbed with 1,204 people this season. One of them thinks like you.&rdquo;</div>
-
-        <div class="stats">
-          <div class="stat"><div class="v">30</div><div class="k">Reps each</div></div>
-          <div class="stat"><div class="v">94<small>%</small></div><div class="k">Overlap</div></div>
-          <div class="stat"><div class="v">11</div><div class="k">Shared themes</div></div>
-        </div>
-
-        <div class="ro-block">
-          <div class="ro-k up">Where you two converge</div>
-          <p class="ro-p">
-            Both of you get faster on questions about people you&rsquo;re responsible
-            for, and both of you hedge on money. You reached for the same word —
-            <em>owed</em> — on three separate questions, in the same context.
-          </p>
-        </div>
-
-        <div class="ro-block">
-          <div class="ro-k">Where you don&rsquo;t</div>
-          <p class="ro-p">
-            They think out loud and arrive late. You arrive first and explain
-            backwards. You would be very annoying to plan a holiday with.
-          </p>
-        </div>
-
-        <div class="ro-block ro-drill">
-          <div class="ro-k">Nothing is shared until you say so</div>
-          <p class="ro-p">
-            You see the overlap first. Names, voices and anything you recorded stay
-            yours until you both choose to open it.
-          </p>
-        </div>
-
-        <div class="ro-foot">
-          <span class="ro-gain">8,848 m</span>
-          <span class="ro-tot">Summit reached</span>
-        </div>
-        <div class="alt-bar"><i style="width:100%"></i></div>
-      </figure>
-    </div>
-  </section>
-
-  <!-- ───────────── built for ───────────── -->
-  <section>
-    <div class="seclabel">Built for</div>
-    <div class="cards">
-      <div class="card">
-        <h3>People who freeze</h3>
-        <p>Meetings, interviews, rooms with people you want to impress. Progress is measured in showing up, not in being naturally good — weak speakers are the point, not the exception.</p>
-      </div>
-      <div class="card">
-        <h3>People who ramble</h3>
-        <p>You know the thought. It comes out in four sentences when it needed one. The readout shows you exactly where the sprawl starts.</p>
-      </div>
-      <div class="card">
-        <h3>People building something</h3>
-        <p>Founders, students, anyone who has to explain an idea and watch it land. Practise on your own time instead of on the person you needed to convince.</p>
-      </div>
-    </div>
-  </section>
-
-  <!-- ───────────── closing ───────────── -->
-  <div class="close">
-    <h2>The first climb starts with a cohort.</h2>
-    <p class="body">
-      Everyone begins on the same day and summits on the same day. Get on the list and
-      you&rsquo;re in it — free, for good.
-    </p>
-    <div class="signup">
-      <form class="join" id="joinForm2" novalidate>
-        <input type="email" id="email2" placeholder="you@email.com" aria-label="Email address" autocomplete="email" inputmode="email" required>
-        <button class="btn" type="submit" id="joinBtn2">Get my first call</button>
-      </form>
-      <p class="microcopy">Your recordings are yours. Nothing derived from your voice is shown to anyone without you saying so.</p>
-      <div class="formmsg" id="formMsg2" role="status"></div>
+      <p class="fine">Free · <s>200 climb in Season 01</s> · Voice only</p>
+      <div class="msg" id="m" role="status"></div>
     </div>
   </div>
+</main>
+
+<div class="col proof">
+  <div class="rule">What comes back</div>
+
+  <figure class="card">
+    <div class="ch">
+      <span class="l">Rep 07</span>
+      <span class="r">Sample</span>
+    </div>
+    <div class="q">&ldquo;Describe something you built, and the part that broke.&rdquo;</div>
+
+    <div class="nums">
+      <div class="n"><div class="v">2:14</div><div class="k">Spoken</div></div>
+      <div class="n"><div class="v">168<small>/m</small></div><div class="k">Pace</div></div>
+      <div class="n"><div class="v">1.4<small>s</small></div><div class="k">Longest pause</div></div>
+      <div class="n"><div class="v">4</div><div class="k">Fillers</div></div>
+    </div>
+
+    <div class="blk">
+      <div class="bk up">Where your mind sprints</div>
+      <p class="bp">
+        You accelerate the moment you describe a system you made. Concrete nouns, no
+        hedging, pauses under half a second. This is your strongest register — and
+        you&rsquo;ve never used it in an interview.
+      </p>
+    </div>
+
+    <div class="blk">
+      <div class="bk">Where it stalls</div>
+      <p class="bp">
+        Abstractions flatten you. On <em>&ldquo;what does success mean&rdquo;</em> your
+        pace halved, your pitch went monotone, and you restarted the same sentence
+        three times before abandoning it.
+      </p>
+    </div>
+
+    <div class="cf">
+      <span class="g">+312 m</span>
+      <span class="t">1,847 of 8,848 m</span>
+    </div>
+    <div class="bar"><i></i></div>
+  </figure>
 
   <footer>
-    <span><b>Speaking Reps</b> — 8848</span>
-    <span>Sheet 01 · Waitlist</span>
-    <span>Summit Day · 29 May</span>
+    <span>Speaking Reps — 8848</span>
+    <span>Season 01 · Summit Day 29 May</span>
   </footer>
-
 </div>
 
 <script>
-  // Both forms share one handler. The server is the only thing that decides
-  // whether a signup was really stored — the page never claims success on its
-  // own, because a waitlist that silently drops emails reads as "no traction".
-  function wire(formId, inputId, btnId, msgId) {
-    var form = document.getElementById(formId);
-    if (!form) return;
-    var input = document.getElementById(inputId);
-    var btn = document.getElementById(btnId);
-    var msg = document.getElementById(msgId);
+  var COHORT = 200;
+  var form = document.getElementById("f"),
+      input = document.getElementById("e"),
+      btn = document.getElementById("b"),
+      msg = document.getElementById("m");
 
-    function show(text, bad) {
-      msg.textContent = text;
-      msg.className = "formmsg on" + (bad ? " bad" : "");
-    }
-
-    form.addEventListener("submit", function (e) {
-      e.preventDefault();
-      var email = (input.value || "").trim();
-      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
-        show("That email doesn't look right — check it and try again.", true);
-        return;
-      }
-      btn.disabled = true;
-      btn.textContent = "Joining…";
-
-      fetch("/api/waitlist", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ email: email, ref: location.search.slice(1) || "direct" })
-      })
-        .then(function (r) { return r.json().then(function (d) { return { ok: r.ok, d: d }; }); })
-        .then(function (res) {
-          if (!res.ok || !res.d.ok) throw new Error(res.d.error || "Something went wrong.");
-          form.style.display = "none";
-          // The confirmation screen is the one place a waitlist can grow itself,
-          // so it asks — the ask is a favour, not a reward, since there is
-          // nothing to buy and nothing to comp.
-          var share = " The climb only works if enough people start on the same " +
-            "day — if you know someone who'd want the call, send them " +
-            "speaking-reps.vercel.app.";
-          show((res.d.already
-            ? "You're already on the list — see you at the summit."
-            : "You're on the list. See you at the summit.") + share);
-        })
-        .catch(function (err) {
-          show(err.message || "Couldn't save that — try again in a moment.", true);
-          btn.disabled = false;
-          btn.textContent = "Get my first call";
-        });
-    });
+  function show(html, bad) {
+    msg.innerHTML = html;
+    msg.className = "msg on" + (bad ? " bad" : "");
   }
+  function pad(n) { return String(n).padStart(3, "0"); }
 
-  wire("joinForm", "email", "joinBtn", "formMsg");
-  wire("joinForm2", "email2", "joinBtn2", "formMsg2");
+  form.addEventListener("submit", function (ev) {
+    ev.preventDefault();
+    var email = (input.value || "").trim();
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+      show("That email doesn't look right.", true);
+      return;
+    }
+    btn.disabled = true;
+    btn.textContent = "…";
+
+    fetch("/api/waitlist", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ email: email, ref: location.search.slice(1) || "direct" })
+    })
+      .then(function (r) { return r.json().then(function (d) { return { ok: r.ok, d: d }; }); })
+      .then(function (res) {
+        if (!res.ok || !res.d.ok) throw new Error(res.d.error || "Something went wrong.");
+        form.style.display = "none";
+        document.querySelector(".fine").style.display = "none";
+        // The place number is the whole reward — it is the Strava-shaped bit.
+        // Past the cohort size it rolls to the next season rather than lying.
+        var n = res.d.count;
+        if (typeof n === "number" && n <= COHORT) {
+          show("<span class='no'>Climber " + pad(n) + " / " + COHORT + "</span>" +
+               "You're in Season 01. We'll call once the cohort fills.");
+        } else if (typeof n === "number") {
+          show("<span class='no'>Season 01 full</span>" +
+               "You're first in line for Season 02.");
+        } else {
+          show("You're on the list. See you at the summit.");
+        }
+      })
+      .catch(function (err) {
+        show(err.message || "Couldn't save that — try again in a moment.", true);
+        btn.disabled = false;
+        btn.textContent = "Get my first call";
+      });
+  });
 </script>
 
 </body>
