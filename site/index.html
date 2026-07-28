@@ -117,6 +117,14 @@
   .trust li { list-style: none; font-family: var(--mono); font-size: 10px; letter-spacing: .12em; color: var(--dim); text-transform: uppercase; position: relative; padding-left: 15px; }
   .trust li::before { content: ""; position: absolute; left: 0; top: .42em; width: 6px; height: 6px; border: 1px solid var(--azure); }
 
+  /* Answers the two wrong assumptions (therapy / dating) and the "what's the
+     catch" that a free voice product always raises. */
+  .isnt {
+    margin-top: 26px; max-width: 52ch; font-size: 13px; line-height: 1.6;
+    color: var(--dim); border-left: 1px solid var(--hair); padding-left: 16px;
+  }
+  .isnt b { color: var(--ink); font-weight: 600; }
+
   /* ── contour range ── */
   .range { margin: clamp(44px, 7vw, 84px) 0 0; opacity: .62; }
   .range svg { display: block; width: 100%; height: auto; }
@@ -246,13 +254,12 @@
   <div class="hero">
     <div class="kicker">A daily speaking coach</div>
     <h1>Get sharper every time you open your mouth.</h1>
-    <p class="sub">One call a day. A coach that hears how you think — and, at the top, the person who thinks like you.</p>
+    <p class="sub">You pick a time. Your phone rings. You talk for two minutes — and you get back a read on how you actually think.</p>
     <p class="lede">
-      Once a day your phone rings with a single question. You answer it out loud, two
-      minutes, nothing to open. Speaking Reps reads both layers — <b>your delivery</b>
-      (pace, pauses, the words you reach for when you&rsquo;re stalling) and
-      <b>your thinking</b> (which ideas make you fluent, which ones flatten you) —
-      then gives you the one thing to drill next.
+      One question a day, answered out loud. Speaking Reps reads both layers —
+      <b>your delivery</b> (pace, pauses, the words you reach for when you&rsquo;re
+      stalling) and <b>your thinking</b> (which ideas make you fluent, which ones
+      flatten you) — then gives you the one thing to drill next.
     </p>
     <p class="lede">
       Thirty days of that puts you at 8,848 m. Waiting at the summit is
@@ -263,17 +270,24 @@
     <div class="signup">
       <form class="join" id="joinForm" novalidate>
         <input type="email" id="email" placeholder="you@email.com" aria-label="Email address" autocomplete="email" inputmode="email" required>
-        <button class="btn" type="submit" id="joinBtn">Join the climb</button>
+        <button class="btn" type="submit" id="joinBtn">Get my first call</button>
       </form>
       <p class="microcopy">One email when the first climb opens. Nothing else, ever.</p>
       <div class="formmsg" id="formMsg" role="status"></div>
     </div>
 
     <ul class="trust">
+      <li>Free — no card, no trial, no upsell</li>
       <li>Voice only — no camera</li>
       <li>Delete your recordings anytime</li>
-      <li>Free for the first cohort</li>
     </ul>
+
+    <p class="isnt">
+      <b>What this isn&rsquo;t:</b> it isn&rsquo;t therapy, and it isn&rsquo;t a dating
+      app. There&rsquo;s nothing to buy — we aren&rsquo;t trying to make money from this,
+      and your voice isn&rsquo;t for sale either. It gets used to coach you and to find
+      the one person who thinks like you. That&rsquo;s all it&rsquo;s for.
+    </p>
   </div>
 
   <!-- contour range -->
@@ -502,7 +516,7 @@
     <div class="signup">
       <form class="join" id="joinForm2" novalidate>
         <input type="email" id="email2" placeholder="you@email.com" aria-label="Email address" autocomplete="email" inputmode="email" required>
-        <button class="btn" type="submit" id="joinBtn2">Join the climb</button>
+        <button class="btn" type="submit" id="joinBtn2">Get my first call</button>
       </form>
       <p class="microcopy">Your recordings are yours. Nothing derived from your voice is shown to anyone without you saying so.</p>
       <div class="formmsg" id="formMsg2" role="status"></div>
@@ -552,14 +566,20 @@
         .then(function (res) {
           if (!res.ok || !res.d.ok) throw new Error(res.d.error || "Something went wrong.");
           form.style.display = "none";
-          show(res.d.already
+          // The confirmation screen is the one place a waitlist can grow itself,
+          // so it asks — the ask is a favour, not a reward, since there is
+          // nothing to buy and nothing to comp.
+          var share = " The climb only works if enough people start on the same " +
+            "day — if you know someone who'd want the call, send them " +
+            "speaking-reps.vercel.app.";
+          show((res.d.already
             ? "You're already on the list — see you at the summit."
-            : "You're on the list. See you at the summit.");
+            : "You're on the list. See you at the summit.") + share);
         })
         .catch(function (err) {
           show(err.message || "Couldn't save that — try again in a moment.", true);
           btn.disabled = false;
-          btn.textContent = "Join the climb";
+          btn.textContent = "Get my first call";
         });
     });
   }
