@@ -25,5 +25,6 @@ The only milestone that matters right now: **the report must wow people.** If th
 - `docs/MARKETING.md` — go-to-market plan
 - `docs/VALIDATION.md` — the 4–6 week test and kill criteria
 - `docs/15-media-playbook.md` — what worked for comparable launches (2023–26), platform verdicts, and the media build list
+- `docs/16-week-one-post-kit.md` — paste-ready captions, assets and platform order for the first seven days of posting
 - `ROADMAP.md` — session-by-session plan
 - `LOG.md` — daily log

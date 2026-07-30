@@ -53,7 +53,7 @@ const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" v
     <path d="${RIDGE}" fill="none" stroke="${INK}" stroke-width="1.2" opacity=".12" transform="translate(0,66)"/>
     <path d="M60,240 L232,178 L442,182 L658,110 L800,86 L906,94 L980,36"
       fill="none" stroke="${AZURE}" stroke-width="1.4" stroke-dasharray="3 6" opacity=".55"/>
-    <path d="M980,24 l7,12 h-14 z" fill="${INK}" opacity=".75"/>
+    <path d="M980,24 l7,12 h-14 z" fill="${INK_DEEP}"/>
   </g>
 
   <rect x="20" y="20" width="1160" height="590" fill="none" stroke="${INK}" stroke-opacity=".18" stroke-width="1"/>
@@ -76,11 +76,11 @@ const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" v
 
   <line x1="72" y1="150" x2="1128" y2="150" stroke="${INK}" stroke-opacity=".18" stroke-width="1"/>
 
-  <text x="72" y="272" font-family="${SERIF}" font-size="66" fill="${INK_DEEP}">Get sharper every time</text>
-  <text x="72" y="344" font-family="${SERIF}" font-size="66" fill="${INK_DEEP}">you open your mouth.</text>
+  <text x="72" y="272" font-family="${SERIF}" font-size="66" fill="${INK_DEEP}">Speak your way</text>
+  <text x="72" y="344" font-family="${SERIF}" font-size="66" fill="${INK_DEEP}">up the mountain.</text>
 
-  <text x="72" y="404" font-family="${SANS}" font-size="23" fill="${INK}">One question a day. Two minutes out loud. Thirty days to the</text>
-  <text x="72" y="438" font-family="${SANS}" font-size="23" fill="${INK}">summit — and the climber whose answers came out closest to yours.</text>
+  <text x="72" y="404" font-family="${SANS}" font-size="23" fill="${INK}">One call a day. Two minutes out loud. Sharper every rep, 8,848 m</text>
+  <text x="72" y="438" font-family="${SANS}" font-size="23" fill="${INK}">in thirty days — and on summit day, the climber who thinks like you.</text>
 
   <text x="72" y="562" font-family="${MONO}" font-size="14" letter-spacing="2.4" fill="${DIM}">FREE · VOICE ONLY · 200 CLIMB IN SEASON 01</text>
 </svg>`;
