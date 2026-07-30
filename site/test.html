@@ -1,0 +1,476 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Two-Minute Test — Speaking Reps</title>
+<meta name="description" content="Speak for two minutes — 45 seconds concrete, 45 seconds abstract — and get a verdict on how you actually think out loud. Free, in your browser.">
+<meta property="og:title" content="The Two-Minute Test">
+<meta property="og:description" content="45 seconds on something you built. 45 seconds on what success means. The verdict reads the gap between the two.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Speaking Reps">
+<meta property="og:url" content="https://speaking-reps.vercel.app/test">
+<meta property="og:image" content="https://speaking-reps.vercel.app/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://speaking-reps.vercel.app/og.png">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M2 26 L12 10 L18 18 L22 12 L30 26 Z' fill='none' stroke='%2314315c' stroke-width='2'/%3E%3C/svg%3E">
+<style>
+  :root {
+    --snow: #fbfcfe; --sheet: #ffffff; --ink: #14315c; --ink-deep: #0e2545;
+    --azure: #2e64c7; --dim: #6a7c9b; --ghost: #93a3bd;
+    --hair: rgba(20, 49, 92, .18); --hair-soft: rgba(20, 49, 92, .10);
+    --grid-minor: rgba(20, 49, 92, .045); --grid-major: rgba(20, 49, 92, .085);
+    --band: rgba(46, 100, 199, .10);
+    --mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+    --serif: ui-serif, "New York", Georgia, "Times New Roman", serif;
+    --sans: ui-sans-serif, -apple-system, "SF Pro Text", "Segoe UI", "Helvetica Neue", sans-serif;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    background:
+      linear-gradient(var(--grid-major) 1px, transparent 1px) 0 0 / 100% 132px,
+      linear-gradient(90deg, var(--grid-major) 1px, transparent 1px) 0 0 / 132px 100%,
+      linear-gradient(var(--grid-minor) 1px, transparent 1px) 0 0 / 100% 22px,
+      linear-gradient(90deg, var(--grid-minor) 1px, transparent 1px) 0 0 / 22px 100%,
+      var(--snow);
+    color: var(--ink); font-family: var(--sans); -webkit-font-smoothing: antialiased;
+    min-height: 100svh; display: flex; flex-direction: column;
+  }
+  ::selection { background: var(--band); color: var(--ink-deep); }
+  .sheet-frame { position: fixed; inset: 10px; border: 1px solid var(--hair); pointer-events: none; z-index: 50; }
+
+  .col { position: relative; z-index: 1; width: 100%; max-width: 680px; margin: 0 auto; padding: 0 30px; }
+  .bridge {
+    display: flex; align-items: flex-start; justify-content: space-between;
+    padding: 26px 0 14px; border-bottom: 1px solid var(--hair); gap: 20px;
+  }
+  .mark { font-size: 11.5px; letter-spacing: .34em; text-transform: uppercase; font-weight: 700; }
+  .mark a { color: var(--ink); text-decoration: none; }
+  .plate { font-family: var(--mono); font-size: 9px; letter-spacing: .2em; color: var(--dim); text-transform: uppercase; text-align: right; line-height: 1.7; }
+
+  main { flex: 1; padding: clamp(28px, 6vh, 60px) 0 60px; }
+  h1 { font-family: var(--serif); font-weight: 500; font-size: clamp(28px, 5vw, 42px); line-height: 1.15; letter-spacing: -.012em; color: var(--ink-deep); text-wrap: balance; }
+  .say { margin-top: 18px; max-width: 46ch; font-size: 15.5px; line-height: 1.62; }
+  .say b { color: var(--ink-deep); font-weight: 600; }
+  .fine { margin-top: 14px; font-family: var(--mono); font-size: 10px; letter-spacing: .1em; color: var(--dim); text-transform: uppercase; line-height: 1.9; }
+
+  .btn {
+    display: inline-block; margin-top: 26px; background: var(--ink); color: #fff;
+    border: none; cursor: pointer; font-family: var(--sans); font-size: 10px;
+    font-weight: 700; letter-spacing: .26em; text-transform: uppercase;
+    padding: 15px 30px; transition: background .2s;
+  }
+  .btn:hover:not(:disabled) { background: var(--azure); }
+  .btn:disabled { opacity: .35; cursor: default; }
+  .linkish { background: none; border: none; cursor: pointer; font-family: var(--mono); font-size: 10px; letter-spacing: .14em; text-transform: uppercase; color: var(--dim); text-decoration: underline; text-underline-offset: 3px; margin-top: 14px; }
+
+  [hidden] { display: none !important; }
+
+  /* live state */
+  .phase { font-family: var(--mono); font-size: 9px; letter-spacing: .3em; color: var(--azure); text-transform: uppercase; font-weight: 700; margin-bottom: 10px; }
+  .q { font-family: var(--serif); font-size: clamp(24px, 4.6vw, 34px); font-style: italic; color: var(--ink-deep); line-height: 1.3; min-height: 2.6em; }
+  .clockrow { display: flex; align-items: baseline; justify-content: space-between; margin-top: 26px; font-family: var(--mono); }
+  .clock { font-size: 30px; color: var(--ink-deep); }
+  .wordsticker { font-size: 11px; letter-spacing: .14em; color: var(--dim); text-transform: uppercase; }
+  .bar { height: 5px; border: 1px solid var(--hair); margin-top: 10px; position: relative; background: var(--sheet); }
+  .bar i { position: absolute; inset: 0; width: 0%; background: var(--azure); opacity: .85; transition: width .25s linear; }
+  .bar .half { position: absolute; left: 50%; top: -4px; bottom: -4px; width: 1px; background: var(--ink); opacity: .5; }
+  .livehint { margin-top: 16px; font-size: 13px; color: var(--dim); line-height: 1.55; }
+
+  /* verdict card */
+  .card { border: 1px solid var(--hair); background: var(--sheet); margin-top: 26px; }
+  .ch { display: flex; justify-content: space-between; align-items: center; padding: 13px 17px; border-bottom: 1px solid var(--hair); }
+  .ch .l { font-size: 9px; letter-spacing: .34em; color: var(--azure); text-transform: uppercase; font-weight: 700; }
+  .ch .r { font-family: var(--mono); font-size: 8.5px; letter-spacing: .2em; text-transform: uppercase; color: var(--dim); border: 1px solid var(--hair); padding: 3px 8px; }
+  .register { font-family: var(--serif); font-size: clamp(24px, 5vw, 34px); color: var(--ink-deep); padding: 18px 17px 2px; line-height: 1.2; }
+  .regline { padding: 6px 17px 14px; font-size: 13.5px; color: var(--dim); font-style: italic; font-family: var(--serif); }
+  .nums { display: flex; border-top: 1px solid var(--ink); border-bottom: 1px solid var(--hair); }
+  .n { flex: 1; padding: 12px 4px 10px; text-align: center; border-left: 1px solid var(--hair-soft); }
+  .n:first-child { border-left: none; }
+  .n .v { font-family: var(--mono); font-size: 17px; color: var(--ink-deep); }
+  .n .v small { font-size: 10px; color: var(--dim); }
+  .n .k { font-size: 7px; letter-spacing: .18em; color: var(--dim); text-transform: uppercase; margin-top: 5px; }
+  .blk { padding: 16px 17px; }
+  .bk { font-size: 8.5px; letter-spacing: .28em; text-transform: uppercase; color: var(--dim); margin-bottom: 8px; font-weight: 700; }
+  .bp { font-size: 14px; line-height: 1.62; color: var(--ink); }
+  .summit { background: var(--ink-deep); color: #fff; padding: 18px 17px; }
+  .summit .bk { color: rgba(255,255,255,.55); }
+  .summit .bp { color: #fff; font-family: var(--serif); font-size: 15.5px; }
+
+  /* enrol under the card */
+  .enrol { margin-top: 22px; max-width: 470px; }
+  .ek { font-size: 9px; letter-spacing: .3em; color: var(--azure); text-transform: uppercase; font-weight: 700; margin-bottom: 10px; }
+  form.join { display: flex; border: 1px solid var(--ink); background: var(--sheet); }
+  form.join input { flex: 1 1 auto; min-width: 0; border: none; outline: none; background: none; font-family: var(--sans); font-size: 15px; color: var(--ink-deep); padding: 13px 14px; }
+  form.join input::placeholder { color: var(--ghost); }
+  form.join button { background: var(--ink); color: #fff; border: none; cursor: pointer; font-family: var(--sans); font-size: 9.5px; font-weight: 700; letter-spacing: .24em; text-transform: uppercase; padding: 13px 20px; white-space: nowrap; }
+  form.join button:hover:not(:disabled) { background: var(--azure); }
+  .msg { margin-top: 12px; font-size: 13.5px; line-height: 1.55; display: none; padding: 12px 14px; border: 1px solid var(--azure); background: var(--band); color: var(--ink-deep); }
+  .msg.on { display: block; }
+  .msg.bad { border-color: #a8324a; background: rgba(168,50,74,.06); color: #7d2338; }
+  .msg .no { display: block; font-family: var(--mono); font-size: 20px; color: var(--ink-deep); margin-bottom: 5px; }
+  .sbtns { display: flex; gap: 8px; margin-top: 10px; flex-wrap: wrap; }
+  .sb { flex: 1 1 auto; text-align: center; border: 1px solid var(--ink); background: var(--sheet); color: var(--ink-deep); cursor: pointer; font-family: var(--sans); font-size: 9.5px; font-weight: 700; letter-spacing: .22em; text-transform: uppercase; padding: 10px 12px; text-decoration: none; }
+  .sb:hover { background: var(--band); }
+
+  footer { border-top: 1px solid var(--ink); padding: 14px 0 30px; display: flex; justify-content: space-between; flex-wrap: wrap; gap: 10px; font-family: var(--mono); font-size: 8px; letter-spacing: .18em; color: var(--ghost); text-transform: uppercase; }
+  @media (max-width: 560px) {
+    .col { padding: 0 20px; }
+    .sheet-frame { inset: 6px; }
+    form.join { flex-wrap: wrap; }
+    form.join input { flex: 1 1 100%; }
+    form.join button { flex: 1 1 100%; border-top: 1px solid var(--ink); }
+  }
+</style>
+</head>
+<body>
+<div class="sheet-frame"></div>
+
+<div class="col">
+  <div class="bridge">
+    <div class="mark"><a href="/?ref=toy-home">Speaking Reps</a></div>
+    <div class="plate">The two-minute test<br>free &middot; in your browser</div>
+  </div>
+</div>
+
+<main>
+  <div class="col">
+
+    <!-- intro -->
+    <section id="intro">
+      <h1>Two questions. Two minutes. One verdict.</h1>
+      <p class="say">
+        Forty-five seconds on something <b>concrete</b>. A bell. Forty-five seconds on
+        something <b>abstract</b>. The instruments read what changes between the two —
+        your pace, your structure, where your thinking sped up and where it flattened.
+      </p>
+      <p class="say" style="margin-top:12px">Out loud. Alone is fine. Nobody hears it but your browser.</p>
+      <button class="btn" id="start">Start the test</button>
+      <p class="fine" id="privacy">
+        Recognition runs in your browser's built-in engine &middot; we receive the
+        transcript and timing only, read them once, store neither
+      </p>
+      <p class="fine" id="nosupport" hidden style="color:#7d2338">
+        This browser can't transcribe speech &mdash; open in Chrome, Edge or Safari.
+      </p>
+    </section>
+
+    <!-- live -->
+    <section id="live" hidden>
+      <div class="phase" id="phaseLabel">Part one &middot; concrete</div>
+      <div class="q" id="question"></div>
+      <div class="clockrow">
+        <div class="clock" id="clock">0:00</div>
+        <div class="wordsticker" id="ticker">listening&hellip;</div>
+      </div>
+      <div class="bar"><i id="fill"></i><span class="half"></span></div>
+      <p class="livehint" id="livehint">Keep talking — thin answers read as thin. The bell moves you to part two.</p>
+      <button class="linkish" id="bail" hidden>Finish early</button>
+    </section>
+
+    <!-- reading -->
+    <section id="reading" hidden>
+      <div class="phase">Reading the instruments</div>
+      <div class="q" style="font-style:normal">The verdict takes a few seconds&hellip;</div>
+    </section>
+
+    <!-- verdict -->
+    <section id="verdict" hidden>
+      <div class="phase">Field verdict</div>
+      <figure class="card" id="vcard">
+        <div class="ch"><span class="l">Two-minute test</span><span class="r" id="stamp">Rep 01</span></div>
+        <div class="register" id="vregister"></div>
+        <div class="regline" id="vregline"></div>
+        <div class="nums" id="vnums"></div>
+        <div class="blk"><div class="bk">The read</div><p class="bp" id="vread"></p></div>
+        <div class="summit"><div class="bk">At the summit</div><p class="bp" id="vmatch"></p></div>
+      </figure>
+
+      <div class="enrol">
+        <div class="ek">Thirty days of this &middot; Season 01 &middot; 200 places</div>
+        <form class="join" id="joinForm" novalidate>
+          <input type="email" id="email" placeholder="you@email.com" aria-label="Email address" autocomplete="email" inputmode="email" required>
+          <button type="submit" id="joinBtn">Claim a place</button>
+        </form>
+        <p class="fine">One call a day &middot; two minutes out loud &middot; at 8,848 m you meet the climber who thinks like you</p>
+        <div class="msg" id="joinMsg" role="status"></div>
+      </div>
+
+      <button class="linkish" id="again">Run it again</button>
+    </section>
+
+    <!-- error -->
+    <section id="failed" hidden>
+      <div class="phase" style="color:#7d2338">No reading</div>
+      <div class="q" style="font-style:normal" id="failText"></div>
+      <button class="btn" id="retry">Try again</button>
+    </section>
+
+  </div>
+</main>
+
+<div class="col">
+  <footer>
+    <span>Speaking Reps — 8848</span>
+    <span>Nothing is recorded &middot; nothing is stored</span>
+  </footer>
+</div>
+
+<script>
+  var PART_S = 45;
+  var PAIRS = [
+    ["Describe something you built or made — and the part that broke.",
+     "What does success actually mean to you?"],
+    ["Walk me through exactly how you make your coffee or tea.",
+     "Why do you do the work you do?"],
+    ["Explain the last thing you fixed — with your hands or with code.",
+     "What are you avoiding right now?"]
+  ];
+
+  var $ = function (id) { return document.getElementById(id); };
+  var SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  var state = null;
+
+  if (!SR) {
+    $("start").disabled = true;
+    $("nosupport").hidden = false;
+  }
+
+  function beep(freq, ms) {
+    try {
+      var ctx = beep.ctx = beep.ctx || new (window.AudioContext || window.webkitAudioContext)();
+      var o = ctx.createOscillator(), g = ctx.createGain();
+      o.frequency.value = freq; o.connect(g); g.connect(ctx.destination);
+      g.gain.setValueAtTime(0.12, ctx.currentTime);
+      g.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + ms / 1000);
+      o.start(); o.stop(ctx.currentTime + ms / 1000);
+    } catch (e) {}
+  }
+
+  function fmtClock(s) { return Math.floor(s / 60) + ":" + String(Math.floor(s % 60)).padStart(2, "0"); }
+  function words(t) { return (t.match(/[A-Za-z']+/g) || []).length; }
+
+  function newState() {
+    var pair = PAIRS[Math.floor(Math.random() * PAIRS.length)];
+    return {
+      qa: pair[0], qb: pair[1],
+      phase: 0,                    // 0 = A, 1 = B
+      finals: ["", ""],            // finalized transcript per phase
+      interim: "",
+      t0: 0, phaseT0: 0,
+      firstResultAt: null, lastEventAt: null,
+      gaps: [],
+      rec: null, timer: null, active: false
+    };
+  }
+
+  function startRecognition() {
+    var r = new SR();
+    r.continuous = true;
+    r.interimResults = true;
+    r.lang = "en-US";
+    r.onresult = function (ev) {
+      var now = performance.now();
+      if (state.firstResultAt === null) state.firstResultAt = now;
+      if (state.lastEventAt !== null) {
+        var gap = (now - state.lastEventAt) / 1000;
+        if (gap >= 1.2) state.gaps.push(Math.round(gap * 10) / 10);
+      }
+      state.lastEventAt = now;
+      var interim = "";
+      for (var i = ev.resultIndex; i < ev.results.length; i++) {
+        var res = ev.results[i];
+        if (res.isFinal) state.finals[state.phase] += res[0].transcript + " ";
+        else interim += res[0].transcript + " ";
+      }
+      state.interim = interim;
+      var w = words(state.finals[0]) + words(state.finals[1]) + words(interim);
+      $("ticker").textContent = w + " words";
+    };
+    r.onerror = function (ev) {
+      if (ev.error === "not-allowed" || ev.error === "service-not-allowed") {
+        stopAll();
+        showFail("Microphone permission was refused — allow it and try again.");
+      }
+    };
+    r.onend = function () { if (state && state.active) { try { r.start(); } catch (e) {} } };
+    try { r.start(); } catch (e) {}
+    return r;
+  }
+
+  function begin() {
+    state = newState();
+    state.active = true;
+    state.t0 = state.phaseT0 = performance.now();
+    $("intro").hidden = true;
+    $("failed").hidden = true;
+    $("verdict").hidden = true;
+    $("live").hidden = false;
+    $("phaseLabel").textContent = "Part one · concrete";
+    $("question").textContent = "“" + state.qa + "”";
+    $("livehint").textContent = "Keep talking — thin answers read as thin. The bell moves you to part two.";
+    $("bail").hidden = true;
+    state.rec = startRecognition();
+    state.timer = setInterval(tick, 200);
+    beep(660, 120);
+  }
+
+  function tick() {
+    var now = performance.now();
+    var total = (now - state.t0) / 1000;
+    var inPhase = (now - state.phaseT0) / 1000;
+    $("clock").textContent = fmtClock(total);
+    $("fill").style.width = Math.min(total / (PART_S * 2) * 100, 100) + "%";
+
+    if (state.phase === 0 && inPhase >= PART_S) {
+      state.phase = 1;
+      state.phaseT0 = now;
+      state.lastEventAt = null; // don't count the switch as a flow gap
+      $("phaseLabel").textContent = "Part two · abstract";
+      $("question").textContent = "“" + state.qb + "”";
+      $("livehint").textContent = "Different gear. Same rule — keep talking.";
+      beep(880, 160);
+    }
+    if (state.phase === 1 && inPhase >= 15) $("bail").hidden = false;
+    if (total >= PART_S * 2) finish();
+  }
+
+  function stopAll() {
+    if (!state) return;
+    state.active = false;
+    clearInterval(state.timer);
+    try { state.rec && state.rec.stop(); } catch (e) {}
+  }
+
+  function finish() {
+    var aSeconds = state.phase === 0
+      ? (performance.now() - state.phaseT0) / 1000
+      : PART_S;
+    var bSeconds = state.phase === 1 ? (performance.now() - state.phaseT0) / 1000 : 0;
+    // fold any trailing interim into the phase it belongs to
+    state.finals[state.phase] += state.interim;
+    stopAll();
+    beep(520, 200);
+    $("live").hidden = true;
+    $("reading").hidden = false;
+
+    var restarts = ((state.finals[0] + " " + state.finals[1])
+      .match(/\b([A-Za-z']+)\s+\1\b/gi) || []).length;
+
+    var payload = {
+      qa: state.qa, qb: state.qb,
+      a: { transcript: state.finals[0].trim(), seconds: Math.round(aSeconds) },
+      b: { transcript: state.finals[1].trim(), seconds: Math.round(bSeconds) },
+      gaps: state.gaps.sort(function (x, y) { return y - x; }).slice(0, 8),
+      restarts: restarts,
+      latency_s: state.firstResultAt ? Math.round((state.firstResultAt - state.t0) / 100) / 10 : 0
+    };
+
+    fetch("/api/analyze", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(payload)
+    })
+      .then(function (r) { return r.json().then(function (d) { return { ok: r.ok, d: d }; }); })
+      .then(function (res) {
+        $("reading").hidden = true;
+        if (!res.ok || !res.d.ok) return showFail(res.d.error || "The reading failed — try again.");
+        showVerdict(res.d.verdict, payload);
+      })
+      .catch(function () {
+        $("reading").hidden = true;
+        showFail("Couldn't reach the instruments — check the connection and try again.");
+      });
+  }
+
+  function showFail(text) {
+    $("live").hidden = true;
+    $("reading").hidden = true;
+    $("failed").hidden = false;
+    $("failText").textContent = text;
+  }
+
+  function stat(v, unit, k) {
+    return "<div class='n'><div class='v'>" + v + (unit ? "<small> " + unit + "</small>" : "") + "</div><div class='k'>" + k + "</div></div>";
+  }
+
+  function showVerdict(v, p) {
+    var esc = function (s) { return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;"); };
+    var wa = p.a.seconds > 5 ? Math.round(words(p.a.transcript) / p.a.seconds * 60) : null;
+    var wb = p.b.seconds > 5 ? Math.round(words(p.b.transcript) / p.b.seconds * 60) : null;
+    $("vregister").textContent = "“" + v.register + "”";
+    $("vregline").textContent = v.register_line;
+    $("vnums").innerHTML =
+      stat(wa || "—", wa ? "wpm" : "", "concrete pace") +
+      stat(wb || "—", wb ? "wpm" : "", "abstract pace") +
+      stat(p.gaps.length ? p.gaps[0].toFixed(1) : "0", "s", "longest stall") +
+      stat(p.restarts, "", "restarts");
+    $("vread").textContent = v.verdict;
+    $("vmatch").textContent = v.match_tease;
+    $("verdict").hidden = false;
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  }
+
+  // Season 01 signup from the verdict — same waitlist, its own channel tag.
+  $("joinForm").addEventListener("submit", function (ev) {
+    ev.preventDefault();
+    var email = ($("email").value || "").trim();
+    var msg = $("joinMsg");
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+      msg.className = "msg on bad"; msg.textContent = "That email doesn't look right.";
+      return;
+    }
+    var incoming = new URLSearchParams(location.search).get("ref");
+    var ref = ("toy" + (incoming ? "-" + incoming : "")).slice(0, 48);
+    $("joinBtn").disabled = true;
+    fetch("/api/waitlist", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ email: email, ref: ref, company: "" })
+    })
+      .then(function (r) { return r.json().then(function (d) { return { ok: r.ok, d: d }; }); })
+      .then(function (res) {
+        if (!res.ok || !res.d.ok) throw new Error(res.d.error || "Couldn't save that.");
+        var d = res.d;
+        var mine = typeof d.place === "number" && d.place <= 200;
+        var html = mine
+          ? "<span class='no'>Climber " + String(d.place).padStart(3, "0") + " / 200</span>You're in Season 01."
+          : "You're on the list for Season 02.";
+        if (mine && d.behind > 0) html += " " + d.behind + " climbing behind you.";
+        if (d.share && mine) {
+          html += "<div class='sbtns'>" +
+            "<a class='sb' id='twa' target='_blank' rel='noopener'>WhatsApp</a>" +
+            "<button type='button' class='sb' id='tcopy'>Copy your link</button></div>";
+        }
+        $("joinForm").style.display = "none";
+        var msg = $("joinMsg");
+        msg.className = "msg on"; msg.innerHTML = html;
+        if (d.share && mine) {
+          var line = "I took the two-minute speaking test and I'm climber " +
+            String(d.place).padStart(3, "0") + " of 200 on 8848. Your turn: ";
+          var twa = document.getElementById("twa");
+          if (twa) twa.href = "https://wa.me/?text=" + encodeURIComponent(line + d.share.url);
+          var tc = document.getElementById("tcopy");
+          if (tc) tc.addEventListener("click", function () {
+            if (navigator.clipboard) navigator.clipboard.writeText(d.share.url).then(function () { tc.textContent = "Copied"; }, function () {});
+          });
+        }
+      })
+      .catch(function (err) {
+        var msg = $("joinMsg");
+        msg.className = "msg on bad"; msg.textContent = err.message || "Couldn't save that — try again.";
+        $("joinBtn").disabled = false;
+      });
+  });
+
+  $("start").onclick = begin;
+  $("retry").onclick = begin;
+  $("again").onclick = begin;
+  $("bail").onclick = finish;
+</script>
+
+<script defer src="/_vercel/insights/script.js"></script>
+</body>
+</html>

@@ -1,5 +1,9 @@
 {
   "rewrites": [
-    { "source": "/c/:n(\\d{1,4})", "destination": "/api/climber?n=:n" }
-  ]
+    { "source": "/c/:n(\\d{1,4})", "destination": "/api/climber?n=:n" },
+    { "source": "/test", "destination": "/test.html" }
+  ],
+  "functions": {
+    "api/analyze.js": { "maxDuration": 60 }
+  }
 }

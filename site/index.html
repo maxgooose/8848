@@ -116,6 +116,7 @@
 
   .fine { margin-top: 12px; font-family: var(--mono); font-size: 10px; letter-spacing: .1em; color: var(--dim); text-transform: uppercase; }
   .fine s { text-decoration: none; color: var(--ink); }
+  .fine .tt { color: var(--azure); text-decoration: underline; text-underline-offset: 3px; }
 
   /* honeypot — out of flow, off-screen, skipped by tab and by screen readers */
   .hp { position: absolute; left: -9999px; width: 1px; height: 1px; opacity: 0; }
@@ -251,7 +252,7 @@
         <input class="hp" type="text" id="hp" name="company" tabindex="-1" autocomplete="off" aria-hidden="true">
         <button type="submit" id="b">Get my first call</button>
       </form>
-      <p class="fine">Free · <s>200 climb in Season 01</s> · Voice only</p>
+      <p class="fine">Free · <s>200 climb in Season 01</s> · Voice only · <a class="tt" href="/test">Take the two-minute test first</a></p>
       <div class="msg" id="m" role="status"></div>
     </div>
   </div>
