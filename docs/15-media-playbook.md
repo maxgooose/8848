@@ -166,8 +166,10 @@ the ones after it.
 - [ ] **B0 — Turn the funnel on** (1 session, blocking). Upstash integration
   on Vercel, commit untracked files, redeploy `site/`, enable Web Analytics,
   one real end-to-end signup verified in Redis. Until this is done, every
-  visitor is a refused register.
-- [ ] **B1 — The Climber Card** (2–3 sessions). On signup, render a share
+  visitor is a refused register. *(2026-07-30: current build deployed; still
+  owed — Upstash integration + `ANTHROPIC_API_KEY` in the dashboard, Web
+  Analytics toggle, then the end-to-end signup.)*
+- [x] **B1 — The Climber Card** (2–3 sessions). On signup, render a share
   card — climber number, Season 01, their ✕ on the basecamp map, drawing-sheet
   style — plus a per-climber URL (`/c/042`) whose `og:image` *is* the card
   (HMAC-sign the number so it can't be spoofed) and which redirects humans to
@@ -176,19 +178,19 @@ the ones after it.
   native share sheet second. This is Robinhood's position + Wrapped's identity
   object + the Next.js Conf ticket plumbing, on infrastructure we already have
   (`place`, geo dots, `scripts/og.cjs` as the seed).
-- [ ] **B2 — Refer-to-climb, light** (2 sessions). Referral code per email,
+- [x] **B2 — Refer-to-climb, light** (2 sessions). Referral code per email,
   credited on a referred signup that passes the existing honeypot/rate-limit/
   unique-email gates. Digital ladder only: 1 = same rope guaranteed, 3 =
   founding badge on the card, 5 = Season 0 booth access. No forced invites,
   no physical prizes, no queue theater. At 200 places and status-only rewards,
   fraud incentive is low; a disposable-email blocklist is enough.
-- [ ] **B3 — The narrative readout (= ROADMAP S8)** (1–2 sessions). The LLM
+- [x] **B3 — The narrative readout (= ROADMAP S8)** (1–2 sessions). The LLM
   pass that turns the existing Whisper transcript + metrics into "where your
   mind sprints / where it stalls." Already the make-or-break milestone in
   `README.md:19`; it is *also* the unlock for the reveal video (T5, our
   highest-odds format) and the prerequisite for B4. Product work and media
   work are the same task here.
-- [ ] **B4 — The two-minute test** (4–6 sessions, the swing). The booth,
+- [x] **B4 — The two-minute test** (4–6 sessions, the swing). The booth,
   public: one question, 60–120 seconds into the browser mic, and back comes a
   thinking-style card — warm roast verdict, named register, "your summit match
   is probably someone who…" tease. Email to keep the card and take a Season 01

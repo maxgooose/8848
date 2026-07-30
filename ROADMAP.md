@@ -14,7 +14,7 @@ Rule: one task per day. If a task takes two sessions, that's fine — commit par
 - [ ] S5: Record button → audio blob captured + playable (MediaRecorder).
 - [ ] S6: Wire transcription API (needs word-level timestamps for pause/pace metrics).
 - [ ] S7: Compute delivery metrics from timestamps: words/min, pause count + longest pause, filler count.
-- [ ] S8: Wire LLM analysis with the S3 prompt → structured report JSON.
+- [x] S8: Wire LLM analysis with the S3 prompt → structured report JSON. *(2026-07-30: `readout.py` — sprints/stalls/signature/drill over segment timeline + instruments; booth renders it; CLI re-runs it on saved reps. Needs `ANTHROPIC_API_KEY` to fire.)*
 - [ ] S9: Report screen (ugly is fine — content first).
 - [ ] S10: Random topic served from `topics.json`; session flow topic → record → report.
 - [ ] S11–S14: Use it yourself daily. Each session: fix the weakest part of the report. This is the make-or-break loop — repeat until one report makes you want to screenshot it.
