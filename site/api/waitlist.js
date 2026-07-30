@@ -1,7 +1,9 @@
 // Waitlist capture. Vercel serverless function.
 //
 //   POST { email, ref, company? }  → join the list
-//   GET                            → { count }, so the page can show places left
+//   GET                            → { count, dots }: places left + the
+//                                    city-level [lat, lon] pairs the basecamp
+//                                    map is drawn from
 //
 // Storage is Upstash Redis over its REST API (add the Upstash integration on
 // Vercel and the KV_REST_API_* vars are injected automatically).
@@ -18,6 +20,7 @@ const EMAILS = "waitlist:emails";
 const META = "waitlist:meta";
 const BY_REF = "waitlist:by-ref";
 const PLACE = "waitlist:place";
+const DOTS = "waitlist:dots";
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 // The signup count is the number the whole traction verdict rests on, so make
@@ -92,6 +95,12 @@ export default async function handler(req, res) {
       });
     }
 
+    // Where in the world this climber is, for the basecamp map. Coarse on
+    // purpose — see geoDot(). Echoed in the response either way so the page
+    // can mark "you"; stored only for new signups.
+    const dot = geoDot(req);
+    const country = String(req.headers["x-vercel-ip-country"] || "").slice(0, 2) || null;
+
     // SADD returns 1 when newly added, 0 when already present.
     const added = await redis(["SADD", EMAILS, email]);
     const already = added === 0;
@@ -111,13 +120,18 @@ export default async function handler(req, res) {
         "HSET",
         META,
         email,
-        JSON.stringify({ ts: new Date().toISOString(), ref, place }),
+        JSON.stringify({ ts: new Date().toISOString(), ref, place, country }),
       ]);
       await redis(["HINCRBY", BY_REF, ref, 1]);
+      if (dot) {
+        await redis(["RPUSH", DOTS, dot.join(",")]);
+        // Bound the public payload; the map is a texture, not a ledger.
+        await redis(["LTRIM", DOTS, -500, -1]);
+      }
     }
 
     const count = await redis(["SCARD", EMAILS]);
-    return res.status(200).json({ ok: true, already, place, count });
+    return res.status(200).json({ ok: true, already, place, count, dot });
   } catch (err) {
     console.error("[waitlist] store error", err);
     return res.status(500).json({
@@ -137,12 +151,32 @@ async function places(req, res) {
 
   try {
     const count = await redis(["SCARD", EMAILS]);
-    return res.status(200).json({ ok: true, count });
+    const raw = await redis(["LRANGE", DOTS, 0, -1]);
+    const dots = (raw || [])
+      .map((s) => String(s).split(",").map(Number))
+      .filter((d) => d.length === 2 && d.every(Number.isFinite));
+    return res.status(200).json({ ok: true, count, dots });
   } catch (err) {
     // The page falls back to its static plate, so a dead count is cosmetic.
     console.error("[waitlist] count error", err);
     return res.status(200).json({ ok: false });
   }
+}
+
+// The basecamp map plots city-level dots and nothing finer: coordinates come
+// from Vercel's IP geolocation headers and are rounded to 0.1° (~11 km)
+// before they're stored, and the public payload is bare [lat, lon] pairs with
+// no identifiers attached. Missing headers (local dev, some proxies) mean no
+// dot — the signup itself is never affected.
+function geoDot(req) {
+  const rawLat = req.headers["x-vercel-ip-latitude"];
+  const rawLon = req.headers["x-vercel-ip-longitude"];
+  if (!rawLat || !rawLon) return null;
+  const lat = Number(rawLat);
+  const lon = Number(rawLon);
+  if (!Number.isFinite(lat) || !Number.isFinite(lon)) return null;
+  if (Math.abs(lat) > 90 || Math.abs(lon) > 180) return null;
+  return [Math.round(lat * 10) / 10, Math.round(lon * 10) / 10];
 }
 
 function clientIp(req) {

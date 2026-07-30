@@ -1,0 +1,14 @@
+{
+  "name": "8848",
+  "private": true,
+  "description": "Build-time tooling only. The site in site/ ships as static HTML plus one serverless function and has no runtime dependencies of its own.",
+  "scripts": {
+    "og": "node scripts/og.cjs",
+    "carousel": "node scripts/carousel.cjs",
+    "worldmap": "node scripts/worldmap.cjs"
+  },
+  "dependencies": {
+    "sharp": "^0.35.3",
+    "world-atlas": "^2.0.2"
+  }
+}
