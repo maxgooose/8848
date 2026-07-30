@@ -273,6 +273,23 @@
   .stat .v { font-family: ui-monospace, "SF Mono", Menlo, monospace; font-size: 25px; color: var(--ink-deep); }
   .stat .v small { font-size: 12px; color: var(--dim); }
   .stat .k { font-size: 8px; letter-spacing: .26em; color: var(--dim); text-transform: uppercase; margin-top: 6px; }
+  /* the narrative readout — S8. Sits above the tape; the tape is the receipt,
+     this is the read. */
+  .ro { border-top: 1px solid var(--hair); margin-bottom: 18px; }
+  .ro-sig {
+    font-family: ui-serif, "New York", Georgia, serif; font-style: italic;
+    font-size: 21px; line-height: 1.45; color: var(--ink-deep);
+    padding: 16px 0 4px;
+  }
+  .ro-k {
+    font-size: 8.5px; letter-spacing: .3em; text-transform: uppercase;
+    color: var(--dim); margin: 14px 0 5px; font-weight: 700;
+  }
+  .ro-k.up { color: var(--azure); }
+  .ro-p { font-size: 14.5px; line-height: 1.6; color: var(--ink); max-width: 62ch; }
+  .ro-drill { font-size: 13px; line-height: 1.55; color: var(--dim); max-width: 62ch; }
+  .ro-drill b { color: var(--ink-deep); font-weight: 600; }
+
   .tape {
     flex: 1; overflow-y: auto; min-height: 0;
     font-family: ui-serif, "New York", Georgia, serif;
@@ -462,6 +479,7 @@
         <div class="review-topic" id="reviewTopic"></div>
         <div class="stats" id="statsRow"></div>
         <div id="microline"></div>
+        <div class="ro" id="readoutBox" hidden></div>
         <div class="tape" id="tape"></div>
         <div class="review-foot">
           <button class="btn" id="nextRep">Next rep</button>
@@ -869,8 +887,20 @@ function showSpokenReview(m, elapsed) {
     `first word +${(m.latency_s ?? 0).toFixed(1)}s · ${frz}` +
     ` · ${m.repeats ?? 0} repeats${m.pace_drift ? ` · pace drift ×${m.pace_drift}` : ""}` +
     (m.snr_db != null ? ` · signal ${m.snr_db}dB` : "");
+  renderReadout(m.readout);
   $("tape").textContent = m.transcript || "(no speech detected)";
   $("review").classList.add("on");
+}
+function renderReadout(ro) {
+  const box = $("readoutBox");
+  if (!ro || !ro.sprints) { box.hidden = true; box.innerHTML = ""; return; }
+  const esc = s => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;");
+  box.innerHTML =
+    `<div class="ro-sig">&ldquo;${esc(ro.signature)}&rdquo;</div>` +
+    `<div class="ro-k up">Where your mind sprints</div><div class="ro-p">${esc(ro.sprints)}</div>` +
+    `<div class="ro-k">Where it stalls</div><div class="ro-p">${esc(ro.stalls)}</div>` +
+    `<div class="ro-k">Tomorrow's drill</div><div class="ro-drill">${esc(ro.drill)}</div>`;
+  box.hidden = false;
 }
 function showTypedReview(m, text) {
   state.phase = "review";
@@ -881,6 +911,7 @@ function showTypedReview(m, text) {
     stat(m.wpm, "wpm", "typing pace") +
     stat(m.word_count, "", "words");
   $("microline").textContent = "";
+  renderReadout(null);
   $("tape").textContent = text;
   $("review").classList.add("on");
 }

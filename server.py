@@ -162,6 +162,7 @@ def analyze_speech(segs, ritual):
 
 
 from freezes import freeze_metrics  # intensity-calibrated per rep, see freezes.py
+from readout import narrative_readout  # S8: the LLM pass; None-safe without a key
 
 
 def process_audio(base, topic, elapsed, ritual):
@@ -178,12 +179,15 @@ def process_audio(base, topic, elapsed, ritual):
         speech = analyze_speech(segs, ritual)
         speech.update(freeze_metrics(wav, ritual))
         stability = measure_ahh(wav) if ritual else None
+        # The narrative pass. Failure is silent by design: instruments always
+        # land, and `python readout.py <id>` can redo this any time.
+        readout = narrative_readout(topic, segs, speech, stability, ritual)
         meta = {
             "id": rid, "mode": "spoken", "topic": topic,
             "date": date.today().isoformat(),
             "time": datetime.now().strftime("%H:%M"),
             "elapsed_s": elapsed, "ritual": ritual,
-            **speech, "stability": stability,
+            **speech, "stability": stability, "readout": readout,
             "files": {"audio": f"{base}.webm", "wav": f"{base}.wav",
                       "transcript": f"{base}.txt"},
         }
