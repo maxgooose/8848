@@ -8,7 +8,16 @@
 <meta property="og:title" content="Speaking Reps — Season 01">
 <meta property="og:description" content="One call a day. Two minutes out loud. Thirty days to 8,848 m — and the climber whose answers came out closest to yours. 200 places.">
 <meta property="og:type" content="website">
+<meta property="og:site_name" content="Speaking Reps">
+<meta property="og:url" content="https://speaking-reps.vercel.app/">
+<!-- Absolute URL on purpose: link scrapers don't resolve relative paths, and a
+     LinkedIn post is mostly its preview card. Regenerate with scripts/og.cjs. -->
+<meta property="og:image" content="https://speaking-reps.vercel.app/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Speaking Reps — get sharper every time you open your mouth. One question a day, two minutes out loud, thirty days to the summit.">
 <meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://speaking-reps.vercel.app/og.png">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M2 26 L12 10 L18 18 L22 12 L30 26 Z' fill='none' stroke='%2314315c' stroke-width='2'/%3E%3C/svg%3E">
 <style>
   :root {
@@ -107,6 +116,9 @@
 
   .fine { margin-top: 12px; font-family: var(--mono); font-size: 10px; letter-spacing: .1em; color: var(--dim); text-transform: uppercase; }
   .fine s { text-decoration: none; color: var(--ink); }
+
+  /* honeypot — out of flow, off-screen, skipped by tab and by screen readers */
+  .hp { position: absolute; left: -9999px; width: 1px; height: 1px; opacity: 0; }
 
   .msg { margin-top: 14px; font-size: 13.5px; line-height: 1.55; display: none; padding: 13px 15px; border: 1px solid var(--azure); background: var(--band); color: var(--ink-deep); }
   .msg.on { display: block; }
@@ -216,6 +228,7 @@
     <div class="enrol">
       <form id="f" novalidate>
         <input type="email" id="e" placeholder="you@email.com" aria-label="Email address" autocomplete="email" inputmode="email" required>
+        <input class="hp" type="text" id="hp" name="company" tabindex="-1" autocomplete="off" aria-hidden="true">
         <button type="submit" id="b">Get my first call</button>
       </form>
       <p class="fine">Free · <s>200 climb in Season 01</s> · Voice only</p>
@@ -268,22 +281,38 @@
 
   <footer>
     <span>Speaking Reps — 8848</span>
-    <span>Season 01 · Summit Day 29 May</span>
+    <span>Season 01 · 30 days to the summit</span>
   </footer>
 </div>
 
 <script>
   var COHORT = 200;
+  // Below this, "200 of 200 left" would just advertise that nobody signed up.
+  // Stay on the static plate until the number is doing work for us.
+  var REVEAL_AT = 25;
+
   var form = document.getElementById("f"),
       input = document.getElementById("e"),
+      hp = document.getElementById("hp"),
       btn = document.getElementById("b"),
-      msg = document.getElementById("m");
+      msg = document.getElementById("m"),
+      plate = document.getElementById("places");
 
   function show(html, bad) {
     msg.innerHTML = html;
     msg.className = "msg on" + (bad ? " bad" : "");
   }
   function pad(n) { return String(n).padStart(3, "0"); }
+
+  // Live places left. Any failure leaves the static plate in place.
+  fetch("/api/waitlist")
+    .then(function (r) { return r.json(); })
+    .then(function (d) {
+      if (!d || !d.ok || typeof d.count !== "number") return;
+      if (d.count >= COHORT) plate.textContent = "Season 01 full";
+      else if (d.count >= REVEAL_AT) plate.textContent = (COHORT - d.count) + " places left";
+    })
+    .catch(function () {});
 
   form.addEventListener("submit", function (ev) {
     ev.preventDefault();
@@ -295,27 +324,38 @@
     btn.disabled = true;
     btn.textContent = "…";
 
+    // Read the tag, not the whole query string — otherwise the stored key is
+    // "ref=r-sideproject", and a second param would split one channel in two.
+    var ref = new URLSearchParams(location.search).get("ref") || "direct";
+
     fetch("/api/waitlist", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ email: email, ref: location.search.slice(1) || "direct" })
+      body: JSON.stringify({ email: email, ref: ref, company: hp.value })
     })
       .then(function (r) { return r.json().then(function (d) { return { ok: r.ok, d: d }; }); })
       .then(function (res) {
         if (!res.ok || !res.d.ok) throw new Error(res.d.error || "Something went wrong.");
         form.style.display = "none";
         document.querySelector(".fine").style.display = "none";
+
         // The place number is the whole reward — it is the Strava-shaped bit.
-        // Past the cohort size it rolls to the next season rather than lying.
-        var n = res.d.count;
-        if (typeof n === "number" && n <= COHORT) {
+        // A returning visitor gets back the number they already hold, never a
+        // fresh one off the running total. Past the cohort it rolls to Season 02.
+        var n = res.d.place;
+        var mine = typeof n === "number" && n <= COHORT;
+
+        if (res.d.already) {
+          show(mine
+            ? "<span class='no'>Climber " + pad(n) + " / " + COHORT + "</span>" +
+              "You're already on the list — nothing else to do."
+            : "You're already on the list. See you at the summit.");
+        } else if (mine) {
           show("<span class='no'>Climber " + pad(n) + " / " + COHORT + "</span>" +
                "You're in Season 01. We'll call once the cohort fills.");
-        } else if (typeof n === "number") {
+        } else {
           show("<span class='no'>Season 01 full</span>" +
                "You're first in line for Season 02.");
-        } else {
-          show("You're on the list. See you at the summit.");
         }
       })
       .catch(function (err) {
@@ -325,6 +365,11 @@
       });
   });
 </script>
+
+<!-- Vercel Web Analytics. Also needs switching on in the project dashboard.
+     Without visitors per channel, the ?ref= counts can't become a conversion
+     rate — and the rate is the experiment. -->
+<script defer src="/_vercel/insights/script.js"></script>
 
 </body>
 </html>

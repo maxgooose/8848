@@ -1,4 +1,7 @@
-// Waitlist capture. Vercel serverless function — POST { email, ref }.
+// Waitlist capture. Vercel serverless function.
+//
+//   POST { email, ref, company? }  → join the list
+//   GET                            → { count }, so the page can show places left
 //
 // Storage is Upstash Redis over its REST API (add the Upstash integration on
 // Vercel and the KV_REST_API_* vars are injected automatically).
@@ -13,7 +16,15 @@ const REST_TOKEN = process.env.KV_REST_API_TOKEN || process.env.UPSTASH_REDIS_RE
 
 const EMAILS = "waitlist:emails";
 const META = "waitlist:meta";
+const BY_REF = "waitlist:by-ref";
+const PLACE = "waitlist:place";
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+// The signup count is the number the whole traction verdict rests on, so make
+// it expensive to inflate: far above what one person needs in an hour, far
+// below what a script wants.
+const RATE_LIMIT = 5;
+const RATE_WINDOW = 3600;
 
 async function redis(command) {
   const res = await fetch(REST_URL, {
@@ -32,16 +43,26 @@ async function redis(command) {
 }
 
 export default async function handler(req, res) {
+  if (req.method === "GET") return places(req, res);
+
   if (req.method !== "POST") {
-    res.setHeader("Allow", "POST");
+    res.setHeader("Allow", "GET, POST");
     return res.status(405).json({ ok: false, error: "Method not allowed." });
   }
 
   const body = typeof req.body === "string" ? safeParse(req.body) : req.body || {};
   const email = String(body.email ?? "").trim().toLowerCase();
+
+  // Honeypot: a hidden field no human ever sees, let alone fills. Answer
+  // exactly as if the email were malformed, so a scraper learns nothing.
+  if (String(body.company ?? "").trim()) {
+    return res.status(400).json({ ok: false, error: "Please enter a valid email." });
+  }
+
   // Where the visitor came from, so channel conversion is measurable rather
-  // than guessed at. Free-text from the query string, so keep it short.
-  const ref = String(body.ref ?? "direct").slice(0, 64);
+  // than guessed at. Normalised because it becomes a Redis hash key and it
+  // arrives from the query string, where anyone can put anything.
+  const ref = normaliseRef(body.ref);
 
   if (!email || email.length > 254 || !EMAIL_RE.test(email)) {
     return res.status(400).json({ ok: false, error: "Please enter a valid email." });
@@ -59,22 +80,44 @@ export default async function handler(req, res) {
   }
 
   try {
+    const ip = clientIp(req);
+    const rlKey = `waitlist:rl:${ip}`;
+    const hits = await redis(["INCR", rlKey]);
+    if (hits === 1) await redis(["EXPIRE", rlKey, RATE_WINDOW]);
+    if (hits > RATE_LIMIT) {
+      console.warn(`[waitlist] rate limited ${ip} at ${hits} attempts`);
+      return res.status(429).json({
+        ok: false,
+        error: "Too many signups from here. Try again in an hour.",
+      });
+    }
+
     // SADD returns 1 when newly added, 0 when already present.
     const added = await redis(["SADD", EMAILS, email]);
     const already = added === 0;
+    let place = null;
 
-    if (!already) {
+    if (already) {
+      // Hand back the number they already hold. Showing the current total
+      // instead would give a returning visitor someone else's place.
+      const raw = await redis(["HGET", META, email]);
+      const meta = raw ? safeParse(raw) : {};
+      place = typeof meta.place === "number" ? meta.place : null;
+    } else {
+      // INCR is atomic, so two people signing up in the same second cannot
+      // collide on a place the way an add-then-count would.
+      place = await redis(["INCR", PLACE]);
       await redis([
         "HSET",
         META,
         email,
-        JSON.stringify({ ts: new Date().toISOString(), ref }),
+        JSON.stringify({ ts: new Date().toISOString(), ref, place }),
       ]);
-      await redis(["HINCRBY", "waitlist:by-ref", ref, 1]);
+      await redis(["HINCRBY", BY_REF, ref, 1]);
     }
 
     const count = await redis(["SCARD", EMAILS]);
-    return res.status(200).json({ ok: true, already, count });
+    return res.status(200).json({ ok: true, already, place, count });
   } catch (err) {
     console.error("[waitlist] store error", err);
     return res.status(500).json({
@@ -82,6 +125,39 @@ export default async function handler(req, res) {
       error: "Could not save right now — please try again shortly.",
     });
   }
+}
+
+// Public count for the "places left" plate. Emails never leave this function.
+async function places(req, res) {
+  // Fires on every page load and the number moves slowly, so let the edge
+  // absorb it rather than paying a Redis round trip per visitor.
+  res.setHeader("Cache-Control", "public, s-maxage=60, stale-while-revalidate=300");
+
+  if (!REST_URL || !REST_TOKEN) return res.status(200).json({ ok: false });
+
+  try {
+    const count = await redis(["SCARD", EMAILS]);
+    return res.status(200).json({ ok: true, count });
+  } catch (err) {
+    // The page falls back to its static plate, so a dead count is cosmetic.
+    console.error("[waitlist] count error", err);
+    return res.status(200).json({ ok: false });
+  }
+}
+
+function clientIp(req) {
+  return (
+    String(req.headers["x-forwarded-for"] || "").split(",")[0].trim() || "unknown"
+  );
+}
+
+function normaliseRef(raw) {
+  const cleaned = String(raw ?? "")
+    .trim()
+    .toLowerCase()
+    .replace(/[^a-z0-9._-]/g, "")
+    .slice(0, 48);
+  return cleaned || "direct";
 }
 
 function safeParse(s) {
