@@ -13,8 +13,13 @@
 // "no traction" when the truth is "no database", and that is the one failure
 // mode that would make the whole experiment lie to you.
 
+import { createHmac } from "node:crypto";
+
 const REST_URL = process.env.KV_REST_API_URL || process.env.UPSTASH_REDIS_REST_URL;
 const REST_TOKEN = process.env.KV_REST_API_TOKEN || process.env.UPSTASH_REDIS_REST_TOKEN;
+
+const SITE = "https://speaking-reps.vercel.app";
+const CARD_SECRET = process.env.CARD_SECRET || "";
 
 const EMAILS = "waitlist:emails";
 const META = "waitlist:meta";
@@ -131,7 +136,26 @@ export default async function handler(req, res) {
     }
 
     const count = await redis(["SCARD", EMAILS]);
-    return res.status(200).json({ ok: true, already, place, count, dot });
+
+    // Share plumbing. `behind` exists because people abandon queues they're
+    // visibly last in (Buell, Management Science 2021) — the page shows who's
+    // behind a climber and stays quiet when the answer is nobody. `ropes` is
+    // how many signups arrived through their /c/NNN link: shares carry
+    // ?ref=cNNN, so the existing by-ref hash already holds the answer.
+    let share = null;
+    let behind = 0;
+    let ropes = 0;
+    if (typeof place === "number") {
+      const s = cardSig(place);
+      share = {
+        url: `${SITE}/c/${pad3(place)}${s ? `?s=${s}` : ""}`,
+        card: `${SITE}/api/card?n=${place}${s ? `&s=${s}` : ""}`,
+      };
+      behind = Math.max(0, count - place);
+      ropes = Number(await redis(["HGET", BY_REF, ctag(place)])) || 0;
+    }
+
+    return res.status(200).json({ ok: true, already, place, count, dot, behind, ropes, share });
   } catch (err) {
     console.error("[waitlist] store error", err);
     return res.status(500).json({
@@ -183,6 +207,24 @@ function clientIp(req) {
   return (
     String(req.headers["x-forwarded-for"] || "").split(",")[0].trim() || "unknown"
   );
+}
+
+function pad3(n) {
+  return String(n).padStart(3, "0");
+}
+
+// The ref tag a climber's share link carries, and the key their rope count
+// lives under in waitlist:by-ref.
+function ctag(n) {
+  return "c" + pad3(n);
+}
+
+// Signature the card renderer and /c/ page verify, so a card can only be
+// minted for a place someone actually holds. Empty when the secret env isn't
+// set — the card endpoints treat that as open (local dev, fresh previews).
+function cardSig(n) {
+  if (!CARD_SECRET) return "";
+  return createHmac("sha256", CARD_SECRET).update("c" + n).digest("hex").slice(0, 16);
 }
 
 function normaliseRef(raw) {

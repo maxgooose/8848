@@ -125,6 +125,21 @@
   .msg.bad { border-color: #a8324a; background: rgba(168,50,74,.06); color: #7d2338; }
   .msg .no { display: block; font-family: var(--mono); font-size: 22px; letter-spacing: .04em; color: var(--ink-deep); margin-bottom: 6px; }
 
+  /* ── the share block: card + rope, lives inside the success message ── */
+  .share { margin-top: 14px; }
+  .cardimg { width: 100%; height: auto; display: block; border: 1px solid var(--hair); background: var(--sheet); }
+  .sbtns { display: flex; gap: 8px; margin-top: 10px; flex-wrap: wrap; }
+  .sb {
+    flex: 1 1 auto; text-align: center; border: 1px solid var(--ink);
+    background: var(--sheet); color: var(--ink-deep); cursor: pointer;
+    font-family: var(--sans); font-size: 9.5px; font-weight: 700;
+    letter-spacing: .22em; text-transform: uppercase;
+    padding: 10px 12px; text-decoration: none; transition: background .2s;
+  }
+  .sb:hover { background: var(--band); }
+  .rope { margin-top: 12px; font-size: 12.5px; line-height: 1.5; color: var(--ink-deep); }
+  .ladder { margin-top: 6px; font-family: var(--mono); font-size: 8.5px; letter-spacing: .12em; color: var(--dim); text-transform: uppercase; }
+
   /* ── the proof, one card, below the fold on purpose ── */
   .proof { padding: 0 0 clamp(40px, 8vh, 78px); }
   .rule { display: flex; align-items: center; gap: 16px; margin-bottom: 24px; font-family: var(--mono); font-size: 9px; letter-spacing: .3em; color: var(--dim); text-transform: uppercase; }
@@ -391,6 +406,52 @@
     })
     .catch(function () {});
 
+  // ── the share loop ──────────────────────────────────────────────────────
+  // A climber's link is /c/NNN: its preview is their card, and anyone arriving
+  // through it lands on that climber's rope (?ref=cNNN → waitlist:by-ref).
+
+  function ladderLine(r) {
+    if (r >= 5) return r + " on your rope — first booth access is yours.";
+    if (r >= 3) return r + " on your rope — founding climber. " + (5 - r) + " more for first booth access.";
+    if (r >= 1) return r + " on your rope — you're climbing the same season. " + (3 - r) + " more for the founding badge.";
+    return "Rope in one climber and you two are guaranteed the same season.";
+  }
+
+  function shareBlock(d, mine) {
+    if (!d.share || !mine) return "";
+    return "<div class='share'>" +
+      "<img class='cardimg' src='" + d.share.card + "' alt='Your climber card' loading='lazy'>" +
+      "<div class='sbtns'>" +
+      "<a class='sb' id='swa' target='_blank' rel='noopener'>WhatsApp</a>" +
+      "<button type='button' class='sb' id='scopy'>Copy link</button>" +
+      (navigator.share ? "<button type='button' class='sb' id='snative'>Share</button>" : "") +
+      "</div>" +
+      "<p class='rope'>" + ladderLine(d.ropes || 0) + "</p>" +
+      "<p class='ladder'>1 rope-mate &mdash; same season &middot; 3 &mdash; founding badge &middot; 5 &mdash; first booth access</p>" +
+      "</div>";
+  }
+
+  function wireShare(d) {
+    if (!d.share) return;
+    var line = "I'm climber " + pad(d.place) + " of " + COHORT +
+      " on 8848 — one question a day, two minutes out loud, thirty days up a mountain. " +
+      "At the summit you meet the person who thinks most like you. Rope up: ";
+    var wa = document.getElementById("swa");
+    if (wa) wa.href = "https://wa.me/?text=" + encodeURIComponent(line + d.share.url);
+    var cp = document.getElementById("scopy");
+    if (cp) cp.addEventListener("click", function () {
+      if (!navigator.clipboard) return;
+      navigator.clipboard.writeText(d.share.url).then(function () {
+        cp.textContent = "Copied";
+      }, function () {});
+    });
+    var ns = document.getElementById("snative");
+    if (ns) ns.addEventListener("click", function () {
+      navigator.share({ title: "Speaking Reps — Season 01", text: line, url: d.share.url })
+        .catch(function () {});
+    });
+  }
+
   form.addEventListener("submit", function (ev) {
     ev.preventDefault();
     var email = (input.value || "").trim();
@@ -419,30 +480,39 @@
         // The place number is the whole reward — it is the Strava-shaped bit.
         // A returning visitor gets back the number they already hold, never a
         // fresh one off the running total. Past the cohort it rolls to Season 02.
-        var n = res.d.place;
+        var d = res.d;
+        var n = d.place;
         var mine = typeof n === "number" && n <= COHORT;
+        var html;
 
-        if (res.d.already) {
-          show(mine
+        if (d.already) {
+          html = mine
             ? "<span class='no'>Climber " + pad(n) + " / " + COHORT + "</span>" +
-              "You're already on the list — nothing else to do."
-            : "You're already on the list. See you at the summit.");
+              "You're already on the list — your card's below, rope in a friend."
+            : "You're already on the list. See you at the summit.";
         } else if (mine) {
-          show("<span class='no'>Climber " + pad(n) + " / " + COHORT + "</span>" +
-               "You're in Season 01. We'll call once the cohort fills.");
+          html = "<span class='no'>Climber " + pad(n) + " / " + COHORT + "</span>" +
+                 "You're in Season 01. We'll call once the cohort fills.";
         } else {
-          show("<span class='no'>Season 01 full</span>" +
-               "You're first in line for Season 02.");
+          html = "<span class='no'>Season 01 full</span>" +
+                 "You're first in line for Season 02.";
         }
+
+        // Who's behind them — never that they're last. People abandon queues
+        // they're visibly last in; they stay in ones they can watch grow.
+        if (mine && d.behind > 0) {
+          html += " " + d.behind + (d.behind === 1 ? " climber" : " climbers") + " behind you.";
+        }
+        if (d.dot && !d.already) {
+          html += "<br>Your mark just landed on the basecamp map below.";
+        }
+        html += shareBlock(d, mine);
+        show(html);
+        wireShare(d);
 
         // Land their mark on the basecamp map, below any reveal threshold —
         // seeing your own ✕ appear is the point.
-        if (res.d.dot) {
-          renderMap(cohortDots, res.d.dot, res.d.count);
-          if (!res.d.already) {
-            msg.innerHTML += "<br>Your mark just landed on the basecamp map below.";
-          }
-        }
+        if (d.dot) renderMap(cohortDots, d.dot, d.count);
       })
       .catch(function (err) {
         show(err.message || "Couldn't save that — try again in a moment.", true);

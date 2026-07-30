@@ -1,0 +1,5 @@
+{
+  "rewrites": [
+    { "source": "/c/:n(\\d{1,4})", "destination": "/api/climber?n=:n" }
+  ]
+}
