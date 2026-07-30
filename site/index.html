@@ -4,9 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Speaking Reps — Season 01</title>
-<meta name="description" content="Your phone rings once a day. One question, two minutes out loud. Thirty days to the summit, where you meet the climber who thinks like you. 200 places.">
-<meta property="og:title" content="Speaking Reps — Season 01">
-<meta property="og:description" content="One call a day. Two minutes out loud. Thirty days to 8,848 m — and the climber whose answers came out closest to yours. 200 places.">
+<meta name="description" content="One call a day. Two minutes out loud. Every rep makes you sharper and climbs you higher — 8,848 m in thirty days. On summit day, you meet the climber who thinks most like you. 200 places.">
+<meta property="og:title" content="Speaking Reps — speak your way up the mountain">
+<meta property="og:description" content="One call a day. Two minutes out loud. Sharper every rep, 8,848 m in thirty days — and on summit day, the climber whose answers came out closest to yours. 200 places.">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Speaking Reps">
 <meta property="og:url" content="https://speaking-reps.vercel.app/">
@@ -15,7 +15,7 @@
 <meta property="og:image" content="https://speaking-reps.vercel.app/og.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="Speaking Reps — get sharper every time you open your mouth. One question a day, two minutes out loud, thirty days to the summit.">
+<meta property="og:image:alt" content="Speaking Reps — speak your way up the mountain. One question a day, two minutes out loud, thirty days to the summit.">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:image" content="https://speaking-reps.vercel.app/og.png">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M2 26 L12 10 L18 18 L22 12 L30 26 Z' fill='none' stroke='%2314315c' stroke-width='2'/%3E%3C/svg%3E">
@@ -165,8 +165,16 @@
   .bp em { font-family: var(--serif); font-style: italic; color: var(--ink-deep); }
   /* basecamp map — filled by renderMap() once there's something to show */
   [hidden] { display: none !important; }
-  .mapwrap { padding: 14px 14px 16px; }
+  .mapwrap { padding: 14px 14px 12px; }
   .mapwrap svg { display: block; width: 100%; height: auto; }
+  .mapfoot {
+    display: flex; justify-content: space-between; gap: 12px; padding: 9px 15px 10px;
+    border-top: 1px solid var(--hair-soft); font-family: var(--mono);
+    font-size: 8px; letter-spacing: .16em; color: var(--dim); text-transform: uppercase;
+  }
+  .mapfoot b { color: var(--azure); font-weight: 400; }
+  .mapfoot i { font-style: normal; color: var(--ink-deep); }
+  @media (max-width: 560px) { .mapfoot .proj { display: none; } }
 
   .cf { display: flex; justify-content: space-between; align-items: baseline; padding: 12px 17px; border-top: 1px solid var(--ink); font-family: var(--mono); }
   .cf .g { font-size: 17px; color: var(--ink-deep); }
@@ -219,8 +227,8 @@
     <path d="M654,106 l8,8 M662,106 l-8,8"/>
     <path d="M796,82 l8,8 M804,82 l-8,8"/>
   </g>
-  <path d="M980,24 l7,12 h-14 z" fill="#14315c" opacity=".75"/>
-  <text x="994" y="32" font-family="ui-monospace, Menlo, monospace" font-size="9" fill="#14315c" opacity=".65" letter-spacing="1">8848 M</text>
+  <path d="M980,24 l7,12 h-14 z" fill="#0e2545"/>
+  <text x="994" y="32" font-family="ui-monospace, Menlo, monospace" font-size="9" fill="#0e2545" opacity=".85" letter-spacing="1">8848 M</text>
 </svg>
 
 <div class="col">
@@ -238,19 +246,19 @@
 
 <main>
   <div class="col">
-    <h1>Get sharper every time you open your mouth.</h1>
+    <h1>Speak your way up the mountain.</h1>
     <p class="say">
-      Your phone rings once a day. One question, <b>two minutes out loud</b>. You get
-      back a read on how you actually think — not how many times you said <em>um</em>.
-      Thirty days of that is 8,848 m, and at the summit you meet the climber whose
-      answers came out closest to yours.
+      Your phone rings once a day. One question, <b>two minutes out loud</b> — a rep,
+      not a lesson. The readout shows where your thinking sprints and where it stalls,
+      and every rep leaves you sharper — and higher. <b>8,848&nbsp;m in thirty days.</b>
+      On summit day, you meet the one climber whose answers came out closest to yours.
     </p>
 
     <div class="enrol">
       <form id="f" novalidate>
         <input type="email" id="e" placeholder="you@email.com" aria-label="Email address" autocomplete="email" inputmode="email" required>
         <input class="hp" type="text" id="hp" name="company" tabindex="-1" autocomplete="off" aria-hidden="true">
-        <button type="submit" id="b">Get my first call</button>
+        <button type="submit" id="b">Start the climb</button>
       </form>
       <p class="fine">Free · <s>200 climb in Season 01</s> · Voice only · <a class="tt" href="/test">Take the two-minute test first</a></p>
       <div class="msg" id="m" role="status"></div>
@@ -309,11 +317,15 @@
       <span class="r" id="bc-n">&mdash;</span>
     </div>
     <div class="mapwrap" id="bc-map"></div>
+    <div class="mapfoot">
+      <span><b>&#9679;</b> climber &nbsp;&nbsp;<i>&#10005;</i> you &nbsp;&nbsp;<i>&#9650;</i> everest &middot; 8848 m</span>
+      <span class="proj">one rope &middot; natural earth 1:110m</span>
+    </div>
   </figure>
 
   <footer>
     <span>Speaking Reps — 8848</span>
-    <span>Season 01 · 30 days to the summit</span>
+    <span>Season 01 · Everest · K2 waits for Season 02</span>
   </footer>
 </div>
 
@@ -366,27 +378,76 @@
             Math.min(Math.max(y, 14), 296).toFixed(1)];
   }
 
+  // The summit everyone on this map is walking toward.
+  var EVEREST = [27.9881, 86.925];
+  var MONO_STACK = "ui-monospace, Menlo, Consolas, monospace";
+
+  // One climber's rope to the summit: a shallow arc, drawn twice when it
+  // crosses the dateline so it exits one edge and re-enters the other
+  // instead of ruling a line across the whole Pacific.
+  function ropeArc(x, y, ex, ey) {
+    var shift = 0;
+    if (ex - x > WORLD_W / 2) { ex -= WORLD_W; shift = WORLD_W; }
+    else if (x - ex > WORLD_W / 2) { ex += WORLD_W; shift = -WORLD_W; }
+    var lift = Math.min(46, Math.abs(ex - x) * .16 + 8);
+    function seg(ox) {
+      return "M" + (x + ox).toFixed(1) + " " + y.toFixed(1) +
+             "Q" + ((x + ex) / 2 + ox).toFixed(1) + " " + ((y + ey) / 2 - lift).toFixed(1) +
+             " " + (ex + ox).toFixed(1) + " " + ey.toFixed(1);
+    }
+    return seg(0) + (shift ? seg(shift) : "");
+  }
+
   function renderMap(dots, you, count) {
     if (typeof WORLD_LAND === "undefined" || !bcMap) return;
-    var seen = {}, marks = "", i, p;
+    var seen = {}, i, p;
+    var ex = (EVEREST[1] + 180) / 360 * WORLD_W,
+        ey = (90 - EVEREST[0]) / 180 * WORLD_H;
+
+    // Survey furniture: a 30° graticule, meridian and equator a notch stronger.
+    var grat = "", grat2 = "M360 10V300M0 180H" + WORLD_W;
+    for (i = 60; i < WORLD_W; i += 60) grat += "M" + i + " 10V300";
+    for (i = 60; i <= 240; i += 60) grat += "M0 " + i + "H" + WORLD_W;
+
+    // Everyone ties into the same rope: one arc per climber, all to Everest.
+    var pts = [], ropes = "";
     for (i = 0; i < dots.length; i++) {
       p = mapPoint(dots[i], seen);
-      marks += '<circle cx="' + p[0] + '" cy="' + p[1] + '" r="2.3" fill="#2e64c7" fill-opacity=".85"/>';
+      pts.push(p);
+      ropes += ropeArc(+p[0], +p[1], ex, ey);
     }
-    if (you) {
+    var yp = you ? mapPoint(you, seen) : null;
+    if (yp) ropes += ropeArc(+yp[0], +yp[1], ex, ey);
+
+    var marks = "";
+    for (i = 0; i < pts.length; i++) {
+      marks += '<circle cx="' + pts[i][0] + '" cy="' + pts[i][1] +
+               '" r="2.1" fill="#2e64c7" fill-opacity=".92" stroke="#ffffff" stroke-width="1"/>';
+    }
+
+    // The summit pin, dark blue like the one on the ridge.
+    marks += '<path d="M' + (ex - 5).toFixed(1) + ' ' + (ey + 3).toFixed(1) +
+             ' l5 -9 l5 9 z" fill="#0e2545"/>' +
+             '<text x="' + (ex + 9).toFixed(1) + '" y="' + (ey + 5).toFixed(1) +
+             '" font-family="' + MONO_STACK + '" font-size="8" letter-spacing="1.2" fill="#14315c" fill-opacity=".8">EVEREST &#183; 8848 M</text>';
+
+    if (yp) {
       // Your mark is the same ✕ the ridge route uses for its waypoints.
-      p = mapPoint(you, seen);
-      var x = +p[0], y = +p[1], s = 4.5;
+      var x = +yp[0], y = +yp[1], s = 4.5;
       marks += '<path d="M' + (x - s) + ' ' + (y - s) + ' l' + 2 * s + ' ' + 2 * s +
                ' M' + (x + s) + ' ' + (y - s) + ' l-' + 2 * s + ' ' + 2 * s +
                '" stroke="#0e2545" stroke-width="1.6" fill="none"/>';
       marks += x < WORLD_W - 46
-        ? '<text x="' + (x + 8) + '" y="' + (y + 3.5) + '" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="9" letter-spacing="1.5" fill="#0e2545">YOU</text>'
-        : '<text x="' + (x - 8) + '" y="' + (y + 3.5) + '" text-anchor="end" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="9" letter-spacing="1.5" fill="#0e2545">YOU</text>';
+        ? '<text x="' + (x + 8) + '" y="' + (y + 3.5) + '" font-family="' + MONO_STACK + '" font-size="9" letter-spacing="1.5" fill="#0e2545">YOU</text>'
+        : '<text x="' + (x - 8) + '" y="' + (y + 3.5) + '" text-anchor="end" font-family="' + MONO_STACK + '" font-size="9" letter-spacing="1.5" fill="#0e2545">YOU</text>';
     }
+
     bcMap.innerHTML =
-      '<svg viewBox="0 10 ' + WORLD_W + ' 290" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="World map of where climbers have joined from">' +
-      '<path d="' + WORLD_LAND + '" fill="none" stroke="#14315c" stroke-opacity=".32" stroke-width=".6"/>' +
+      '<svg viewBox="0 10 ' + WORLD_W + ' 290" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="World map of climbers, each roped to Everest">' +
+      '<path d="' + grat + '" fill="none" stroke="#14315c" stroke-opacity=".045" stroke-width="1" vector-effect="non-scaling-stroke"/>' +
+      '<path d="' + grat2 + '" fill="none" stroke="#14315c" stroke-opacity=".09" stroke-width="1" vector-effect="non-scaling-stroke"/>' +
+      '<path d="' + WORLD_LAND + '" fill="#14315c" fill-opacity=".055" stroke="#14315c" stroke-opacity=".34" stroke-width=".6"/>' +
+      '<path d="' + ropes + '" fill="none" stroke="#2e64c7" stroke-opacity=".3" stroke-width=".55" stroke-dasharray="1.5 3.5"/>' +
       marks + '</svg>';
     if (typeof count === "number") bcN.textContent = count + " climbing";
     bcRule.hidden = false;

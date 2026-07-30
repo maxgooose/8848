@@ -71,7 +71,7 @@ function bgSvg() {
     `<path d="M654,106 l8,8 M662,106 l-8,8"/>` +
     `<path d="M796,82 l8,8 M804,82 l-8,8"/>` +
     `</g>` +
-    `<path d="M980,24 l7,12 h-14 z" fill="${INK}" opacity=".75"/>` +
+    `<path d="M980,24 l7,12 h-14 z" fill="${INK_DEEP}"/>` +
     `</g>` +
     // sheet frame + ticks
     `<rect x="14" y="14" width="${W - 28}" height="${H - 28}" fill="none" stroke="${INK}" stroke-opacity=".18" stroke-width="1"/>` +
