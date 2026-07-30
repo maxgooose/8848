@@ -24,5 +24,6 @@ The only milestone that matters right now: **the report must wow people.** If th
 - `docs/RESEARCH.md` — competitive scan results (2026-07) with sources
 - `docs/MARKETING.md` — go-to-market plan
 - `docs/VALIDATION.md` — the 4–6 week test and kill criteria
+- `docs/15-media-playbook.md` — what worked for comparable launches (2023–26), platform verdicts, and the media build list
 - `ROADMAP.md` — session-by-session plan
 - `LOG.md` — daily log
